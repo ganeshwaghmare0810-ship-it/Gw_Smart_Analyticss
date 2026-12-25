@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GW Smart Analytics - AI-powered dashboards, reports and business intelligence.">
+    <title>GW Smart Analytics | AI-Powered Data Intelligence</title>
+    <script>
+        // Direct file:// pages cannot call Flask APIs or use secure account sessions.
+        if (window.location.protocol === "file:") {
+            window.location.replace("http://127.0.0.1:5000/");
+        }
+    </script>
+    <style>
+        :root {
+            --navy: #07152f;
+            --navy-2: #0b2147;
+            --blue: #2563eb;
+            --blue-2: #0ea5e9;
+            --purple: #7c3aed;
+            --white: #ffffff;
+            --soft: #f5f8ff;
+            --ink: #152238;
+            --muted: #64748b;
+            --line: #dfe8f5;
+            --green: #16a34a;
+            --shadow: 0 18px 50px rgba(13, 71, 161, 0.12);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: var(--ink);
+            background: #fff;
+            line-height: 1.6;
+        }
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; }
+        .container { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+
+        .navbar {
+            position: sticky; top: 0; z-index: 1000;
+            height: 76px;
+            background: rgba(255,255,255,.94);
+            border-bottom: 2px solid var(--blue);
+            backdrop-filter: blur(16px);
+        }
+        .navbar .container { width: min(1240px, calc(100% - 40px)); }
+        .nav-inner {
+            height: 100%; display: flex; align-items: center; gap: 24px;
+        }
+        .brand { display: flex; align-items: center; gap: 11px; font-weight: 900; }
+        .brand img {
+            width: 48px; height: 48px; object-fit: contain;
+            border-radius: 12px; background: #fff;
+            border: 1px solid var(--line);
+            box-shadow: 0 4px 12px rgba(15,23,42,.10);
+        }
+        .brand-name { font-size: 20px; letter-spacing: -.4px; white-space: nowrap; }
+        .brand-name span { color: var(--blue); }
+        .nav-links { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+        .nav-links > a {
+            padding: 9px 12px; border-radius: 9px;
+            color: #526176; font-size: 14px; font-weight: 750;
+        }
+        .nav-links > a:hover, .nav-links > a.active { color: var(--blue); background: #edf4ff; }
+        .nav-actions { display: flex; align-items: center; gap: 8px; }
+        .account-slot { display: flex; align-items: center; margin-left: 8px; position: relative; }
+        .account-slot .nav-actions { gap: 7px; }
+        .account-slot .nav-actions .btn { min-height: 40px; padding: 9px 13px; }
+        .account-slot .nav-actions .btn-register { color: #526176; background: #fff; border-color: #cfdef2; }
+        .account-slot .nav-actions .btn-register:hover { color: var(--blue); border-color: var(--blue); background: #eff6ff; }
+        .account-auth-status { color: #b42335; font-size: 12px; }
+        .account-profile { position: relative; }
+        .account-toggle {
+            display: inline-flex; align-items: center; gap: 8px; max-width: min(26vw, 290px);
+            min-height: 42px; padding: 7px 11px; border: 1px solid #d7e3f2; border-radius: 11px;
+            background: #fff; color: #164b91; box-shadow: 0 3px 12px rgba(15,23,42,.08);
+            font-weight: 750; cursor: pointer; transition: .18s ease;
+        }
+        .account-toggle:hover, .account-toggle[aria-expanded="true"] { background: #f0f7ff; border-color: #9fc4ef; }
+        .account-toggle:focus-visible, .account-menu a:focus-visible, .account-menu button:focus-visible {
+            outline: 3px solid rgba(37,99,235,.35); outline-offset: 2px;
+        }
+        .account-avatar {
+            width: 26px; height: 26px; flex: 0 0 26px; display: grid; place-items: center;
+            overflow: hidden; border-radius: 50%; background: #e8f2ff; color: #1769e0;
+        }
+        .account-avatar svg { width: 17px; height: 17px; fill: currentColor; }
+        .account-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .account-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .account-arrow { color: #52708f; font-size: 10px; transition: transform .18s ease; }
+        .account-toggle[aria-expanded="true"] .account-arrow { transform: rotate(180deg); }
+        .account-menu {
+            position: absolute; top: calc(100% + 8px); right: 0; z-index: 1200;
+            width: min(260px, calc(100vw - 28px)); padding: 7px; border: 1px solid #dce7f5;
+            border-radius: 13px; background: #fff; box-shadow: 0 18px 44px rgba(15,39,75,.2);
+        }
+        .account-menu[hidden] { display: none; }
+        .account-menu a, .account-menu button {
+            display: flex; width: 100%; align-items: center; padding: 10px 11px;
+            border: 0; border-radius: 8px; background: transparent; color: #164b91;
+            font: inherit; font-size: 14px; font-weight: 650; text-align: left; cursor: pointer;
+        }
+        .account-menu a:hover { background: #f0f7ff; }
+        .account-menu .account-logout { margin-top: 5px; border-top: 1px solid #e8eef6; border-radius: 0 0 8px 8px; color: #b42335; }
+        .account-menu .account-logout:hover { background: #fff1f2; }
+        .account-menu .account-error { margin: 4px 10px 7px; color: #b42335; font-size: 12px; }
+        .account-menu .account-error[hidden] { display: none; }
+        .shop-analysis { flex: 0 0 auto; white-space: nowrap; }
+        .shop-analysis.btn-outline { border-color: var(--blue); }
+        .nav-actions .btn-primary { background: var(--blue); color: #fff; }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            min-height: 44px; padding: 11px 17px; border: 1px solid transparent;
+            border-radius: 10px; font-weight: 800; font-size: 14px;
+            cursor: pointer; transition: .22s ease;
+        }
+        .btn-primary {
+            color: #fff;
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            box-shadow: 0 10px 24px rgba(37,99,235,.22);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(37,99,235,.30); }
+        .btn-white { color: var(--navy); background: #fff; border-color: #fff; }
+        .btn-outline { color: var(--blue); background: #fff; border-color: #cfdef2; }
+        .btn-outline:hover { border-color: var(--blue); background: #eff6ff; }
+        .btn-ghost { color: #fff; background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.28); }
+        .menu-button { display: none; border: 0; background: #edf4ff; color: var(--navy); width: 42px; height: 42px; border-radius: 9px; }
+
+        .hero {
+            position: relative; overflow: hidden;
+            min-height: 610px;
+            display: flex; align-items: center;
+            color: #fff;
+            background:
+                radial-gradient(circle at 82% 20%, rgba(56,189,248,.20), transparent 26%),
+                linear-gradient(135deg, #06142f 0%, #0a2a62 58%, #155da8 100%);
+        }
+        .hero::after {
+            content: ""; position: absolute; width: 380px; height: 380px;
+            right: -190px; bottom: -260px; border-radius: 50%;
+            background: rgba(124,58,237,.28);
+        }
+        .hero-grid {
+            position: relative; z-index: 1;
+            display: grid; grid-template-columns: 1fr .92fr; gap: 58px; align-items: center;
+        }
+        .eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 7px 12px; border: 1px solid rgba(255,255,255,.18);
+            border-radius: 30px; background: rgba(255,255,255,.09);
+            font-size: 12px; font-weight: 850; letter-spacing: .8px;
+        }
+        .hero h1 {
+            max-width: 700px; margin: 20px 0 18px;
+            font-size: clamp(44px, 5.6vw, 68px); line-height: 1.02; letter-spacing: -2.5px;
+        }
+        .hero h1 span {
+            background: linear-gradient(90deg, #67d4ff, #b6a4ff);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .hero-copy { max-width: 610px; color: #d5e4f7; font-size: 17px; }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+        .trust-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 22px; color: #bed1e8; font-size: 12px; font-weight: 700; }
+        .trust-row span::before { content: "✓"; color: #67e8f9; margin-right: 6px; }
+
+        .dashboard-shell {
+            padding: 16px; border: 1px solid rgba(255,255,255,.24);
+            border-radius: 22px;
+            background: rgba(255,255,255,.10); backdrop-filter: blur(14px);
+            box-shadow: 0 30px 70px rgba(2,12,27,.38);
+        }
+        .dashboard-window { overflow: hidden; background: #f7faff; border-radius: 14px; color: var(--ink); }
+        .window-bar {
+            height: 42px; display: flex; align-items: center; gap: 7px;
+            padding: 0 14px; background: #fff; border-bottom: 1px solid #e5edf7;
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; }
+        .window-title { margin-left: auto; color: #8290a5; font-size: 10px; font-weight: 800; }
+        .preview { padding: 16px; }
+        .preview-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .preview-head h3 { font-size: 15px; }
+        .live { color: #15803d; background: #dcfce7; padding: 5px 9px; border-radius: 20px; font-size: 10px; font-weight: 900; }
+        .kpis { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+        .kpi { padding: 11px; border: 1px solid #e1eaf6; border-radius: 10px; background: #fff; }
+        .kpi small { display:block; color: var(--muted); font-size: 9px; }
+        .kpi strong { color: #17478c; font-size: 16px; }
+        .chart-preview {
+            height: 188px; margin-top: 10px; padding: 18px 13px 12px;
+            display: flex; align-items: flex-end; gap: 9px;
+            border: 1px solid #e1eaf6; border-radius: 11px; background: #fff;
+        }
+        .chart-preview i { flex: 1; min-width: 0; display:block; border-radius: 7px 7px 2px 2px; }
+
+        .stats { position: relative; z-index: 3; margin-top: -38px; }
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(4,1fr); gap: 12px;
+        }
+        .stat {
+            display: flex; align-items: center; gap: 12px;
+            padding: 18px 20px; background: #fff; border: 1px solid var(--line);
+            border-radius: 14px; box-shadow: var(--shadow);
+        }
+        .stat-icon {
+            width: 42px; height: 42px; display: grid; place-items: center;
+            border-radius: 11px; background: #edf4ff; font-size: 20px;
+        }
+        .stat strong { display:block; color: var(--navy); font-size: 20px; }
+        .stat span { display:block; color: var(--muted); font-size: 11px; font-weight: 700; }
+
+        section { padding: 82px 0; }
+        .section-head { max-width: 720px; margin: 0 auto 38px; text-align: center; }
+        .section-kicker { color: var(--blue); font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
+        .section-head h2 { margin: 7px 0 10px; font-size: clamp(30px,4vw,42px); line-height: 1.12; letter-spacing: -1px; }
+        .section-head p { color: var(--muted); }
+
+        .features { background: var(--soft); }
+        .feature-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+        .feature-card {
+            position:relative; padding:24px; background:#fff;
+            border:1px solid var(--line); border-radius:16px;
+            box-shadow:0 8px 28px rgba(15,23,42,.05); transition:.25s;
+        }
+        .feature-card:hover { transform:translateY(-6px); box-shadow:var(--shadow); }
+        .feature-icon {
+            width:50px; height:50px; display:grid; place-items:center;
+            margin-bottom:14px; border-radius:13px;
+            background:linear-gradient(135deg,#edf4ff,#f3edff); font-size:23px;
+        }
+        .feature-card h3 { margin-bottom:7px; font-size:18px; }
+        .feature-card p { color:var(--muted); font-size:14px; }
+
+        .workflow-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+        .workflow-card {
+            position:relative; text-align:center; padding:22px 12px;
+            border:1px solid var(--line); border-radius:14px; background:#fff;
+        }
+        .workflow-number {
+            width:38px;height:38px;margin:0 auto 11px;display:grid;place-items:center;
+            border-radius:50%;color:#fff;background:linear-gradient(135deg,var(--blue),var(--purple));font-weight:900;
+        }
+        .workflow-card h3 { font-size:15px; margin-bottom:5px; }
+        .workflow-card p { color:var(--muted); font-size:12px; }
+
+        .pricing { background: linear-gradient(180deg,#f4f7ff,#fff); }
+        .pricing-card {
+            max-width:920px;margin:auto;display:grid;grid-template-columns:1fr 1fr;
+            overflow:hidden;border:1px solid var(--line);border-radius:22px;
+            background:#fff;box-shadow:var(--shadow);
+        }
+        .price-main { padding:38px; background:linear-gradient(135deg,var(--navy),var(--navy-2)); color:#fff; }
+        .price-main h3 { font-size:24px; margin:8px 0; }
+        .price { display:flex; align-items:flex-end; gap:7px; margin:18px 0 8px; }
+        .price strong { font-size:48px; line-height:1; }
+        .price span { color:#bed1e8; }
+        .price-main p { color:#bed1e8; font-size:13px; }
+        .price-benefits { padding:38px; }
+        .price-benefits h3 { margin-bottom:14px; }
+        .price-benefits ul { list-style:none; display:grid; gap:10px; margin-bottom:22px; }
+        .price-benefits li { color:#526176; font-size:14px; }
+        .price-benefits li::before { content:"✓"; width:22px;height:22px;display:inline-grid;place-items:center;margin-right:8px;border-radius:50%;background:#e9f1ff;color:var(--blue);font-weight:900; }
+
+        .about-grid { display:grid;grid-template-columns:.85fr 1.15fr;gap:40px;align-items:center; }
+        .about-visual {
+            min-height:300px;padding:28px;border-radius:22px;color:#fff;
+            background:linear-gradient(135deg,var(--navy),#155da8);
+            display:flex;flex-direction:column;justify-content:center;
+        }
+        .about-visual img { width:96px;height:96px;object-fit:contain;margin-bottom:16px; }
+        .about-visual h3 { font-size:27px; }
+        .about-visual p { color:#d5e4f7; }
+        .about-copy h2 { font-size:36px;line-height:1.14;margin-bottom:12px; }
+        .about-copy p { color:var(--muted); }
+        .check-list { list-style:none; display:grid; gap:8px; margin-top:16px; }
+        .check-list li { font-size:14px;font-weight:700; }
+        .check-list li::before { content:"✓"; color:var(--blue); margin-right:8px; }
+
+        footer { padding:28px 20px; text-align:center; background:var(--navy); color:#aebed4; }
+        footer strong { color:#fff; }
+        footer p { font-size:12px; margin-top:3px; }
+
+        @media(max-width:1050px) {
+            .nav-links { display:none; }
+            .menu-button { display:grid; place-items:center; margin-left:auto; }
+            .nav-actions { margin-left:0; }
+            .nav-links.open {
+                display:flex;position:absolute;top:64px;left:20px;right:20px;
+                flex-direction:column;align-items:stretch;padding:10px;
+                background:#fff;border:1px solid var(--line);border-radius:12px;
+                box-shadow:var(--shadow);
+            }
+            .account-slot { margin:8px 0 0 auto; justify-content:flex-end; }
+            .hero-grid { grid-template-columns:1fr; padding:70px 0; }
+            .hero-copy { margin:auto; }
+            .hero-text { text-align:center; }
+            .hero-actions,.trust-row { justify-content:center; }
+            .dashboard-shell { max-width:680px;width:100%;margin:auto; }
+            .feature-grid { grid-template-columns:repeat(2,1fr); }
+            .workflow-grid { grid-template-columns:repeat(3,1fr); }
+        }
+        @media(max-width:700px) {
+            .container { width:min(100% - 28px,1180px); }
+            .navbar .container { width: min(100% - 28px, 1240px); }
+            .navbar { height:68px; }
+            .brand-name { font-size:16px; }
+            .brand img { width:40px;height:40px; }
+            .nav-actions .btn { display:none; }
+            .account-slot .nav-actions .btn { display:inline-flex; }
+            .account-toggle { max-width: min(72vw, 320px); }
+            .hero { min-height:auto; }
+            .hero-grid { gap:28px; }
+            .hero h1 { font-size:42px; letter-spacing:-1.5px; }
+            .hero-copy { font-size:15px; }
+            .hero-actions .btn { width:100%; }
+            .trust-row { display:none; }
+            .kpis { grid-template-columns:repeat(2,1fr); }
+            .chart-preview { height:140px; }
+            .stats { margin-top:-20px; }
+            .stats-grid { grid-template-columns:repeat(2,1fr); }
+            .stat { padding:13px; }
+            section { padding:62px 0; }
+            .feature-grid,.workflow-grid,.pricing-card,.about-grid { grid-template-columns:1fr; }
+            .price-main,.price-benefits { padding:28px 22px; }
+        }
+        @media(max-width:430px) {
+            .brand-name span { display:none; }
+            .nav-inner { gap:8px; }
+            .shop-analysis { min-height:40px; padding:9px 10px; font-size:12px; }
+            .hero h1 { font-size:36px; }
+            .stats-grid { gap:7px; }
+            .stat { align-items:flex-start; padding:11px; }
+            .stat-icon { width:35px;height:35px;font-size:16px; }
+            .stat strong { font-size:16px; }
+        }
+    </style>
+</head>
+<body data-gw-current-account-widget>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a href="index.html" class="brand" aria-label="GW Smart Analytics home">
+                <img src="logo.png" alt="GW Smart Analytics logo">
+                <div class="brand-name">GW <span>Smart Analytics</span></div>
+            </a>
+            <a href="shoppulse.html" class="btn btn-outline shop-analysis"><span aria-hidden="true">&#128202;</span> Shop Analysis</a>
+            <button class="menu-button" id="menuButton" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+            <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+                <a href="index.html" class="active">Home</a>
+                <a href="peyment.html">Dashboard</a>
+                <a href="Features.html">Features</a>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+                <div class="account-slot" id="accountSlot"></div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="hero-text">
+                    <span class="eyebrow">✦ AI-POWERED BUSINESS INTELLIGENCE</span>
+                    <h1>Turn data into <span>smarter decisions</span></h1>
+                    <p class="hero-copy">Upload your dataset, generate interactive dashboards, uncover meaningful trends and download professional reports - all in one secure analytics workspace.</p>
+                    <div class="hero-actions">
+                        <a href="/dashboard" class="btn btn-white">Explore Dashboard</a>
+                        <a href="up.html" class="btn btn-ghost">Upload Data</a>
+                        <a href="peyment.html" class="btn btn-ghost">View Pricing</a>
+                    </div>
+                    <div class="trust-row">
+                        <span>Secure account access</span>
+                        <span>30-day dashboard access</span>
+                        <span>Permanent report downloads</span>
+                    </div>
+                </div>
+
+                <div class="dashboard-shell" aria-label="Analytics dashboard preview">
+                    <div class="dashboard-window">
+                        <div class="window-bar">
+                            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                            <span class="window-title">GW SMART ANALYTICS</span>
+                        </div>
+                        <div class="preview">
+                            <div class="preview-head">
+                                <h3>Analytics Overview</h3>
+                                <span class="live">● Live Insights</span>
+                            </div>
+                            <div class="kpis">
+                                <div class="kpi"><small>Total Sales</small><strong>₹2.45M</strong></div>
+                                <div class="kpi"><small>Total Orders</small><strong>12,540</strong></div>
+                                <div class="kpi"><small>Customers</small><strong>8,420</strong></div>
+                                <div class="kpi"><small>Growth</small><strong>+24.8%</strong></div>
+                            </div>
+                            <div class="chart-preview" aria-hidden="true">
+                                <i style="height:38%;background:#38bdf8"></i>
+                                <i style="height:68%;background:#2563eb"></i>
+                                <i style="height:52%;background:#7c3aed"></i>
+                                <i style="height:82%;background:#22c55e"></i>
+                                <i style="height:61%;background:#f59e0b"></i>
+                                <i style="height:92%;background:#ec4899"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="stats">
+            <div class="container stats-grid">
+                <div class="stat"><div class="stat-icon">📊</div><div><strong>10+</strong><span>Dashboard types</span></div></div>
+                <div class="stat"><div class="stat-icon">📈</div><div><strong>Smart</strong><span>Visual analytics</span></div></div>
+                <div class="stat"><div class="stat-icon">⚡</div><div><strong>Fast</strong><span>Data exploration</span></div></div>
+                <div class="stat"><div class="stat-icon">📄</div><div><strong>PDF</strong><span>Professional reports</span></div></div>
+            </div>
+        </div>
+
+        <section class="features" id="features">
+            <div class="container">
+                <div class="section-head">
+                    <div class="section-kicker">Why GW Smart Analytics</div>
+                    <h2>Everything needed to understand your data</h2>
+                    <p>From secure upload to polished reporting, the platform is designed for clear, reliable business analysis.</p>
+                </div>
+                <div class="feature-grid">
+                    <article class="feature-card"><div class="feature-icon">📊</div><h3>Interactive Dashboards</h3><p>Explore KPIs and charts with filters that help you find patterns quickly.</p></article>
+                    <article class="feature-card"><div class="feature-icon">📁</div><h3>CSV & Excel Upload</h3><p>Import supported datasets and generate analysis without spreadsheet complexity.</p></article>
+                    <article class="feature-card"><div class="feature-icon">🤖</div><h3>AI-Powered Insights</h3><p>Combine visual analytics with an intelligent assistant for practical explanations.</p></article>
+                    <article class="feature-card"><div class="feature-icon">📈</div><h3>Trend Analysis</h3><p>Identify changes, performance patterns and opportunities across your data.</p></article>
+                    <article class="feature-card"><div class="feature-icon">🔒</div><h3>Private Purchase History</h3><p>Keep dashboards and reports tied securely to the account that purchased them.</p></article>
+                    <article class="feature-card"><div class="feature-icon">📄</div><h3>PDF & Excel Reports</h3><p>Download professional reports for presentations, reviews and record keeping.</p></article>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="container">
+                <div class="section-head">
+                    <div class="section-kicker">Simple Workflow</div>
+                    <h2>From raw data to clear insight</h2>
+                    <p>Follow one focused process without switching between disconnected tools.</p>
+                </div>
+                <div class="workflow-grid">
+                    <article class="workflow-card"><div class="workflow-number">1</div><h3>Upload Data</h3><p>Choose a CSV or Excel dataset.</p></article>
+                    <article class="workflow-card"><div class="workflow-number">2</div><h3>Review Fields</h3><p>Let the platform validate columns.</p></article>
+                    <article class="workflow-card"><div class="workflow-number">3</div><h3>Generate</h3><p>Create an interactive dashboard.</p></article>
+                    <article class="workflow-card"><div class="workflow-number">4</div><h3>Analyze</h3><p>Explore trends and insights.</p></article>
+                    <article class="workflow-card"><div class="workflow-number">5</div><h3>Download</h3><p>Save reports and dashboard exports.</p></article>
+                </div>
+            </div>
+        </section>
+
+        <section class="pricing">
+            <div class="container">
+                <div class="section-head">
+                    <div class="section-kicker">Premium Dashboard Purchase</div>
+                    <h2>One payment for each new dashboard</h2>
+                    <p>Interactive access lasts 30 days. Purchased report downloads remain available to the rightful account owner.</p>
+                </div>
+                <div class="pricing-card">
+                    <div class="price-main">
+                        <div class="section-kicker" style="color:#67d4ff">INDIA</div>
+                        <h3>GW Dashboard Access</h3>
+                        <div class="price"><strong>₹99</strong><span>/ dashboard</span></div>
+                        <p>International: $2 USD, subject to Cashfree international configuration.</p>
+                    </div>
+                    <div class="price-benefits">
+                        <h3>What you receive</h3>
+                        <ul>
+                            <li>30 days of interactive dashboard access</li>
+                            <li>Unlimited purchased report downloads</li>
+                            <li>PDF and Excel export support</li>
+                            <li>Cross-device account access</li>
+                            <li>Secure purchase history</li>
+                        </ul>
+                        <a href="peyment.html" class="btn btn-primary">View Purchase Page</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="container about-grid">
+                <div class="about-visual">
+                    <img src="logo.png" alt="GW Smart Analytics">
+                    <h3>Built for clear decisions</h3>
+                    <p>Useful analytics should be visual, accessible and connected to real business context.</p>
+                </div>
+                <div class="about-copy">
+                    <div class="section-kicker">About the platform</div>
+                    <h2>Make complex data easier to understand</h2>
+                    <p>GW Smart Analytics brings dashboard generation, reporting and account-based purchases into one professional SaaS experience.</p>
+                    <ul class="check-list">
+                        <li>Interactive charts, KPIs and filters</li>
+                        <li>Account-owned dashboards and downloads</li>
+                        <li>Cashfree-ready secure payment workflow</li>
+                        <li>Responsive desktop and mobile design</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <strong>GW Smart Analytics</strong>
+        <p>Making data simple, visual and meaningful.</p>
+        <p>© 2026 GW Smart Analytics. All rights reserved.</p>
+    </footer>
+
+    <script>
+    (function () {
+        const menuButton = document.getElementById("menuButton");
+        const navLinks = document.getElementById("navLinks");
+        menuButton.addEventListener("click", function () {
+            const open = navLinks.classList.toggle("open");
+            menuButton.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+
+        const accountSlot = document.getElementById("accountSlot");
+
+        function renderGuest(message) {
+            const root = document.createElement("div");
+            root.className = "account-profile";
+            const toggle = document.createElement("button");
+            toggle.type = "button";
+            toggle.className = "account-toggle";
+            toggle.setAttribute("aria-haspopup", "menu");
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.setAttribute("aria-label", "Account menu");
+            addAvatar(toggle, {});
+            const label = document.createElement("span");
+            label.className = "account-name";
+            label.textContent = "Account";
+            const arrow = document.createElement("span");
+            arrow.className = "account-arrow";
+            arrow.setAttribute("aria-hidden", "true");
+            arrow.textContent = "▼";
+            toggle.append(label, arrow);
+
+            const menu = document.createElement("div");
+            menu.className = "account-menu";
+            menu.setAttribute("role", "menu");
+            menu.hidden = true;
+            addMenuLink(menu, "Sign In", "/login.html");
+            addMenuLink(menu, "Register", "/register.html");
+            root.append(toggle, menu);
+            accountSlot.replaceChildren(root);
+
+            function closeMenu(returnFocus) {
+                menu.hidden = true;
+                toggle.setAttribute("aria-expanded", "false");
+                if (returnFocus) toggle.focus();
+            }
+            toggle.addEventListener("click", function () {
+                const open = toggle.getAttribute("aria-expanded") === "true";
+                if (open) closeMenu(false);
+                else {
+                    menu.hidden = false;
+                    toggle.setAttribute("aria-expanded", "true");
+                }
+            });
+            document.addEventListener("click", function (event) {
+                if (!root.contains(event.target)) closeMenu(false);
+            });
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") closeMenu(true);
+            });
+        }
+
+        function addAvatar(parent, user) {
+            const avatar = document.createElement("span");
+            avatar.className = "account-avatar";
+            avatar.setAttribute("aria-hidden", "true");
+            const imageUrl = String(user.profile_image || user.avatar_url || user.profile_image_url || "").trim();
+            const localPath = imageUrl.startsWith("/") && !imageUrl.startsWith("//");
+            const sameOriginUrl = imageUrl.startsWith(window.location.origin + "/");
+            if (localPath || sameOriginUrl) {
+                const image = document.createElement("img");
+                image.src = imageUrl;
+                image.alt = "";
+                image.onerror = function () { avatar.replaceChildren(createDefaultAvatar()); };
+                avatar.appendChild(image);
+            }
+            if (!avatar.childElementCount) avatar.appendChild(createDefaultAvatar());
+            parent.appendChild(avatar);
+        }
+
+        function createDefaultAvatar() {
+            const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            icon.setAttribute("viewBox", "0 0 24 24");
+            icon.setAttribute("focusable", "false");
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("d", "M12 12a4.25 4.25 0 1 0 0-8.5A4.25 4.25 0 0 0 12 12Zm0 2c-4.1 0-7.5 2.1-7.5 4.7V21h15v-2.3c0-2.6-3.4-4.7-7.5-4.7Z");
+            icon.appendChild(path);
+            return icon;
+        }
+
+        function addMenuLink(menu, label, href) {
+            const link = document.createElement("a");
+            link.href = href;
+            link.setAttribute("role", "menuitem");
+            link.textContent = label;
+            menu.appendChild(link);
+        }
+
+        function renderUser(user) {
+            const name = String(user.name || user.full_name || user.email || "").trim() || "Account";
+            const root = document.createElement("div");
+            root.className = "account-profile";
+            const toggle = document.createElement("button");
+            toggle.type = "button";
+            toggle.className = "account-toggle";
+            toggle.setAttribute("aria-haspopup", "menu");
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.setAttribute("aria-label", `Account menu for ${name}`);
+
+            addAvatar(toggle, user);
+            const label = document.createElement("span");
+            label.className = "account-name";
+            label.textContent = name;
+            label.title = name;
+            const arrow = document.createElement("span");
+            arrow.className = "account-arrow";
+            arrow.setAttribute("aria-hidden", "true");
+            arrow.textContent = "▼";
+            toggle.append(label, arrow);
+
+            const menu = document.createElement("div");
+            menu.className = "account-menu";
+            menu.setAttribute("role", "menu");
+            menu.hidden = true;
+            addMenuLink(menu, "My Profile", "/profile.html");
+            addMenuLink(menu, "My Dashboard", "/my-dashboards.html");
+            addMenuLink(menu, "Account Settings", "/profile.html");
+            addMenuLink(menu, "Payment History", "/payment-history.html");
+            const logout = document.createElement("button");
+            logout.type = "button";
+            logout.className = "account-logout";
+            logout.setAttribute("role", "menuitem");
+            logout.textContent = "Logout";
+            const error = document.createElement("p");
+            error.className = "account-error";
+            error.setAttribute("role", "alert");
+            error.hidden = true;
+            menu.append(logout, error);
+            root.append(toggle, menu);
+            accountSlot.replaceChildren(root);
+
+            function closeMenu(returnFocus) {
+                menu.hidden = true;
+                toggle.setAttribute("aria-expanded", "false");
+                if (returnFocus) toggle.focus();
+            }
+
+            toggle.addEventListener("click", function () {
+                const open = toggle.getAttribute("aria-expanded") === "true";
+                menu.hidden = open;
+                toggle.setAttribute("aria-expanded", String(!open));
+            });
+            document.addEventListener("click", function (event) {
+                if (!root.contains(event.target)) closeMenu(false);
+            });
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") closeMenu(true);
+            });
+            logout.addEventListener("click", async function () {
+                logout.disabled = true;
+                try {
+                    const response = await fetch("/api/logout", {
+                        method: "POST",
+                        credentials: "include",
+                        cache: "no-store"
+                    });
+                    const result = await response.json();
+                    if (!response.ok || result.success !== true) {
+                        throw new Error(result.message || `Logout failed (${response.status}).`);
+                    }
+                    window.location.assign("/");
+                } catch (logoutError) {
+                    error.textContent = logoutError.message || "Logout failed. Please try again.";
+                    error.hidden = false;
+                    logout.disabled = false;
+                }
+            });
+        }
+
+        renderGuest();
+        fetch("/api/me", { credentials: "include", cache: "no-store" })
+            .then(function (response) {
+                if (response.status === 401) return { authenticated: false };
+                if (!response.ok) throw new Error(`Could not verify account status (${response.status}).`);
+                return response.json();
+            })
+            .then(function (data) {
+                if (data.authenticated === true && data.user) renderUser(data.user);
+                else renderGuest();
+            })
+            .catch(function () {
+                renderGuest("Account status unavailable. Please refresh to retry.");
+            });
+    })();
+
+    (function () {
+        fetch("/assistent.html", { cache: "no-store" })
+            .then(function (response) { return response.text(); })
+            .then(function (html) {
+                const temp = document.createElement("div");
+                temp.innerHTML = html;
+                Array.from(temp.children).forEach(function (child) {
+                    if (child.tagName === "SCRIPT") {
+                        const script = document.createElement("script");
+                        script.textContent = child.textContent;
+                        document.body.appendChild(script);
+                    } else {
+                        document.body.appendChild(child);
+                    }
+                });
+            })
+            .catch(function () {});
+    })();
+    </script>
+</body>
+</html>

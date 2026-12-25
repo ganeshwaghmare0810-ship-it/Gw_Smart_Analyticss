@@ -1,0 +1,38 @@
+# GW Smart Analytics Environment Configuration  (NEVER commit or share this file)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USERNAME=gwsmartanalytics0810@gmail.com
+SMTP_PASSWORD=replace_with_google_app_password
+SMTP_FROM_NAME=GW Smart Analytics
+
+FLASK_SECRET_KEY=gw_smart_analytics_secret_key_2026_production_safe
+GW_COOKIE_SECURE=0
+GW_ALLOWED_ORIGINS=http://127.0.0.1:5000,http://localhost:5000,http://127.0.0.1:8501,http://localhost:8501
+
+# Subscription price (INR) and validity
+GW_PLAN_PRICE=99.0
+GW_MAX_UPLOAD_MB=4096
+
+# Legacy environment file alias. For normal use, configure .env instead.
+CASHFREE_ENV=sandbox
+GW_PUBLIC_BASE_URL=http://127.0.0.1:5000
+CASHFREE_API_VERSION=2025-01-01
+CASHFREE_APP_ID=YOUR_ACTUAL_SANDBOX_APP_ID
+CASHFREE_SECRET_KEY=YOUR_ACTUAL_SANDBOX_SECRET_KEY
+CASHFREE_WEBHOOK_SECRET=
+# Public https URL of your site (Cashfree production needs https for return + webhook).
+# Local testing: run "ngrok http 5000" and paste the https URL here.
+GW_PUBLIC_BASE_URL=http://127.0.0.1:5000
+# Webhook URL to register in Cashfree Dashboard > Developers > Webhooks:
+# <GW_PUBLIC_BASE_URL>/api/cashfree/webhook
+CASHFREE_INTERNATIONAL_ENABLED=0
+
+# Admin user email for automatic role elevation
+GW_ADMIN_EMAIL=gwsmartanalytics0810@gmail.com
+
+# Special Access Code (server-side only)
+GW_SPECIAL_ACCESS_CODE=gwanalitics0810
+
+# AI Provider Configuration
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-4o-mini

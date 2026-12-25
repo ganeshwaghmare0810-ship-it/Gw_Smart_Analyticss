@@ -1,0 +1,1 @@
+web: gunicorn server:app --bind 0.0.0.0:$PORT --worker-class gthread --workers 1 --threads 8 --timeout 3600 --graceful-timeout 300 --keep-alive 75

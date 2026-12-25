@@ -1,0 +1,14 @@
+*.rar
+*.zip
+*.7z
+.env
+.env.*
+*.db
+*.sqlite
+*.bak
+__pycache__/
+.vscode/
+backups/
+uploads/
+42435_uploads/
+upload_storage/

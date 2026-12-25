@@ -1,0 +1,14 @@
+.env
+.env.*
+*.rar
+!.env.example
+env/
+venv/
+.venv/
+gw_smart_analytics.env-1.example
+.env.example.example
+
+env
+.env
+*.db
+*.log
