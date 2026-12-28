@@ -14,13 +14,15 @@ Handles automated notifications:
 Features:
 - Non-blocking background thread dispatch
 - Persistent file audit logging (email_notifications.log)
-- SMTP support with automatic fallback to local log delivery
+- Brevo HTTPS API (BREVO_API_KEY) or SMTP, with fallback to local log delivery
 """
 
 import html as _html
+import json
 import os
 import smtplib
 import threading
+import urllib.request
 from datetime import datetime
 from email.message import EmailMessage
 from email.mime.multipart import MIMEMultipart
@@ -60,11 +62,44 @@ def _smtp_ready() -> bool:
     )
 
 
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
+BREVO_URL = "https://api.brevo.com/v3/smtp/email"
+
+
+def _email_ready() -> bool:
+    if BREVO_API_KEY:
+        return bool(SENDER_EMAIL)
+    return _smtp_ready()
+
+
+def _send_via_brevo(to_email: str, subject: str, body_text: str,
+                    body_html: Optional[str] = None, reply_to: Optional[str] = None):
+    """Sends over HTTPS (port 443). Raises OSError if Brevo does not accept the mail."""
+    payload = {
+        "sender": {"name": SENDER_NAME, "email": SENDER_EMAIL},
+        "to": [{"email": to_email}],
+        "subject": subject,
+        "textContent": body_text,
+    }
+    if body_html:
+        payload["htmlContent"] = body_html
+    if reply_to:
+        payload["replyTo"] = {"email": reply_to}
+    req = urllib.request.Request(
+        BREVO_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"api-key": BREVO_API_KEY, "Content-Type": "application/json", "Accept": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=15):
+        pass
+
+
 def send_contact_message(name: str, sender_email: str, subject: str, message: str):
     """Delivers a contact form submission to the configured support inbox."""
-    if not _smtp_ready():
+    if not _email_ready():
         raise RuntimeError(
-            "Email delivery is not configured. Copy .env.example to .env and set SMTP_USERNAME and SMTP_PASSWORD."
+            "Email delivery is not configured. Set BREVO_API_KEY and GW_SENDER_EMAIL, or the SMTP settings."
         )
 
     mail = EmailMessage()
@@ -81,12 +116,16 @@ def send_contact_message(name: str, sender_email: str, subject: str, message: st
     )
 
     try:
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15) as smtp:
-            smtp.starttls()
-            smtp.login(SMTP_USER, SMTP_PASS)
-            smtp.send_message(mail)
+        if BREVO_API_KEY:
+            _send_via_brevo(SUPPORT_EMAIL, mail["Subject"], mail.get_content(), reply_to=sender_email)
+        else:
+            with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15) as smtp:
+                smtp.starttls()
+                smtp.login(SMTP_USER, SMTP_PASS)
+                smtp.send_message(mail)
     except (OSError, smtplib.SMTPException) as error:
-        raise RuntimeError("SMTP could not send the contact message.") from error
+        print(f"[GW EMAIL Warning] Contact message failed: {error}")
+        raise RuntimeError("The contact message could not be sent.") from error
 
     _log_email_to_file(SUPPORT_EMAIL, mail["Subject"], mail.get_content(), "SENT via SMTP")
 
@@ -109,7 +148,14 @@ def _dispatch_worker(to_email: str, subject: str, body_text: str, body_html: Opt
     if not to_email:
         return
 
-    if _smtp_ready():
+    if BREVO_API_KEY and SENDER_EMAIL:
+        try:
+            _send_via_brevo(to_email, subject, body_text, body_html)
+            _log_email_to_file(to_email, subject, body_text, "SENT via Brevo")
+            return
+        except Exception as e:
+            print(f"[GW EMAIL Brevo Warning] Delivery failed: {e}. Saved to local audit log.")
+    elif _smtp_ready():
         try:
             msg = MIMEMultipart("alternative")
             msg["Subject"] = subject
