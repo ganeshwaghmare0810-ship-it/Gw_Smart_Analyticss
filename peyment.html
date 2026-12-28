@@ -53,8 +53,13 @@ body { background: #080f1e; color: white; min-height: 100vh; }
 .dash-hero { background: #10182b; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #26334a; flex-wrap: wrap; gap: 15px; }
 .dash-hero-left { display: flex; align-items: center; gap: 12px; }
 .dash-hero-icon { font-size: 28px; }
-.dash-hero-title { font-size: 22px; font-weight: bold; }
-.dash-hero-sub { font-size: 12px; color: #8ea2c8; }
+.dash-hero-title { font-size: 22px; font-weight: 700; letter-spacing: -.2px; }
+.dash-title-input { width: min(420px, 48vw); min-width: 220px; padding: 7px 10px; border: 1px solid #30415c; border-radius: 8px; background: #16243b; color: #fff; font-size: 19px; font-weight: 700; }
+.dash-hero-sub { font-size: 12px; color: #9db4d8; }
+.header-date-range { display: flex; align-items: end; gap: 8px; padding: 6px 8px; border: 1px solid #26334a; border-radius: 10px; background: #10192c; }
+.header-date-range label { display: grid; gap: 3px; color: #9db4d8; font-size: 9px; font-weight: 700; text-transform: uppercase; }
+.header-date-range input { width: 132px; height: 34px; padding: 6px 8px; border: 1px solid #30415c; border-radius: 7px; background: #16243b; color: #fff; font-size: 12px; }
+.header-date-separator { color: #9db4d8; font-size: 12px; padding-bottom: 8px; }
 .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 button { border: none; border-radius: 8px; padding: 10px 16px; cursor: pointer; font-weight: bold; font-size: 13px; transition: .2s; }
 button:disabled { opacity: .6; cursor: not-allowed; }
@@ -68,7 +73,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 .report-btn:hover { background: #219653; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
 
-.main-container { padding: 20px; max-width: 1600px; margin: auto; }
+.main-container { padding: 20px; max-width: 1800px; margin: auto; }
 .payment-page { min-height: calc(100vh - 45px); padding: 36px 18px; background: #f3f7fc; color: #172033; }
 .payment-card { max-width: 760px; margin: 0 auto; padding: 28px; background: #fff; border: 1px solid #d8e3f1; border-radius: 18px; box-shadow: 0 16px 45px rgba(27, 73, 125, .12); }
 .payment-card h1 { margin-bottom: 8px; color: #123b70; }
@@ -161,6 +166,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .dz-title-text { font-size: 22px; font-weight: bold; }
 .dz-title-sub { font-size: 11px; color: var(--tz-muted); margin-top: 2px; }
 .dz-logo { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--tz-accent); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.dz-logo img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
 .dz-slicers { display: flex; gap: 8px; flex-wrap: wrap; flex: 2 1 420px; justify-content: flex-end; }
 .sl { background: var(--tz-card); border: 1px solid var(--tz-border); border-radius: 10px; padding: 6px 10px; min-width: 125px; flex: 0 1 165px; }
 .sl label { display: block; font-size: 10px; color: var(--tz-muted); margin-bottom: 2px; }
@@ -180,10 +186,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .chip button { background: var(--tz-accent); color: #04121f; padding: 0; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; line-height: 18px; }
 .chip-hint { font-size: 11px; color: var(--tz-muted); align-self: center; }
 
-.dz-kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 12px; background: rgba(255,255,255,.05); border-radius: 12px; padding: 8px; }
-.dz-kpi { background: var(--tz-card); border: 1px solid var(--tz-border); border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; min-height: 66px; gap: 6px; }
+.dz-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; background: rgba(255,255,255,.05); border-radius: 12px; padding: 8px; }
+.dz-kpi { background: var(--tz-card); border: 1px solid var(--tz-border); border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; min-height: 76px; gap: 6px; }
 .dz-kpi-val { font-size: 21px; font-weight: bold; color: var(--tz-kpinum); }
 .dz-kpi-lab { font-size: 9px; color: var(--tz-muted); margin-top: 3px; }
+.dz-kpi-change { display: block; margin-top: 4px; font-size: 10px; font-weight: 700; color: var(--tz-muted); }
+.dz-kpi-change.up { color: #34d399; }
+.dz-kpi-change.down { color: #fb7185; }
 .dz-kpi-ic { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--tz-accent); display: flex; align-items: center; justify-content: center; font-size: 13px; flex: none; }
 
 .dz-page { display: none; }
@@ -249,6 +258,26 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .cc-bar { display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px; }
 .cc-bar b { font-size:14px; }
 @media (max-width:600px){ .fm-grid{grid-template-columns:1fr;} }
+.enterprise-brand-box { flex:1 1 360px; background:#10192c; border:1px solid #26334a; border-radius:14px; padding:14px 18px; }
+.enterprise-brand-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.enterprise-brand-grid label { color:#9da9c4; font-size:10px; }
+.enterprise-brand-grid input { width:100%; margin-top:4px; padding:8px; color:#fff; background:#16243b; border:1px solid #30415c; border-radius:7px; }
+.enterprise-brand-grid input[type="color"] { height:34px; padding:3px; }
+.enterprise-brand-actions { display:flex; gap:8px; margin-top:9px; flex-wrap:wrap; }
+.enterprise-brand-actions button { padding:7px 10px; font-size:11px; }
+.enterprise-kpi-meta { display:block; margin-top:3px; color:var(--tz-muted); font-size:9px; }
+.bi-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.bi-panel { background:var(--tz-card); border:1px solid var(--tz-border); border-radius:12px; padding:14px; min-height:150px; }
+.bi-panel h3 { font-size:13px; margin-bottom:8px; }
+.bi-panel p, .bi-panel li { color:var(--tz-text); font-size:11px; line-height:1.55; }
+.bi-panel ul { margin:0; padding-left:18px; }
+.quality-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.quality-stat { background:var(--tz-card); border:1px solid var(--tz-border); border-radius:10px; padding:12px; }
+.quality-stat span { display:block; color:var(--tz-muted); font-size:9px; text-transform:uppercase; }
+.quality-stat strong { display:block; margin-top:5px; font-size:19px; color:var(--tz-kpinum); }
+.quality-warnings { margin-top:12px; }
+.quality-warnings li { margin:5px 0; font-size:11px; line-height:1.5; }
+@media (max-width:800px){ .enterprise-brand-grid,.bi-grid{grid-template-columns:1fr}.quality-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:850px) {
     .visual-workspace { grid-template-columns:1fr; }
     .visual-gallery { grid-template-columns:repeat(3,minmax(0,1fr)); max-height:230px; }
@@ -363,6 +392,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 }
 @media (max-width: 600px) {
     .main-container { padding: 12px; }
+    .dash-hero { padding: 12px; }
+    .dash-hero-left { width: 100%; }
+    .dash-title-input { width: 100%; min-width: 0; }
+    .header-date-range { width: 100%; }
+    .header-date-range label { flex: 1; }
+    .header-date-range input { width: 100%; }
+    .top-actions { width: 100%; }
+    .top-actions button { flex: 1 1 calc(50% - 10px); }
     .tool-row { gap: 10px; }
     .upload-box, .theme-box, .data-label-box { flex-basis: 100%; }
     .action-buttons button { flex-basis: 100%; }
@@ -454,15 +491,20 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
         <div class="dash-hero-left">
             <div class="dash-hero-icon">📈</div>
             <div>
-                <div class="dash-hero-title" id="dashboardTitle">Dashboard</div>
+                <input class="dash-title-input" id="dashboardTitleInput" aria-label="Dashboard title" value="Dashboard" oninput="renameDashboardTitle(this.value)">
                 <div class="dash-hero-sub">Interactive Business Intelligence Report</div>
             </div>
+        </div>
+        <div class="header-date-range" aria-label="Dashboard date range">
+            <label>From<input type="date" id="headerDateFrom" onchange="setHeaderDateRange()"></label>
+            <span class="header-date-separator">to</span>
+            <label>To<input type="date" id="headerDateTo" onchange="setHeaderDateRange()"></label>
         </div>
         <div class="top-actions">
             <button class="pdf-btn" onclick="generatePDF('dashboard')">⬇ Download Dashboard</button>
             <button class="back-btn" type="button" onclick="exportDashboardPNG()">⬇ Export PNG</button>
             <button class="back-btn" type="button" onclick="openDashboardThemeModal()">🎨 Customize Dashboard Theme</button>
-            <button class="payment-primary" id="saveDashboardPaymentButton" onclick="startDashboardPurchase()">Prepare Dashboard &amp; Report (FREE)</button>
+            <button class="payment-primary" id="saveDashboardPaymentButton" onclick="startDashboardPurchase()">Prepare Dashboard &amp; Report · ₹99</button>
             <button class="report-btn" onclick="createReport()">📄 Create Report</button>
             <button class="back-btn" id="dashboardHomeButton" onclick="goHome()">← Dashboard Types</button>
         </div>
@@ -480,7 +522,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                     style="width:100%;margin-top:6px;padding:10px;background:#0b1325;color:#fff;border:1px solid #2c466d;border-radius:8px;resize:vertical;font-size:12px;"></textarea>
                 <div style="font-size:11px;color:#8ea2c8;margin-top:5px;">Leave this blank to use the selected dashboard's default layout.</div>
                 <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" onchange="handleFile(event)">
-                <div style="font-size:11px;color:#8ea2c8;margin-top:5px;">Supported: CSV, XLS, XLSX · Maximum upload: 4 GB (4096 MB). Large files upload resumably in chunks.</div>
+                <div style="font-size:11px;color:#8ea2c8;margin-top:5px;">Supported: CSV, XLS, XLSX · Server maximum: 4 GB (4096 MB). Browser fallback: CSV/XLSX up to 50 MB when the upload server is unreachable.</div>
                 <div class="upload-status" id="uploadStatus">No file uploaded yet</div>
                 <div class="upload-progress-panel" id="uploadProgressPanel" style="display:none;">
                     <div id="uploadFileDetail"></div>
@@ -509,6 +551,25 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                     <button type="button" class="back-btn theme-apply" onclick="applyCustomTheme()">Apply custom palette</button>
                 </details>
             </div>
+            <section class="enterprise-brand-box" aria-labelledby="companyBrandTitle">
+                <h2 class="upload-title" id="companyBrandTitle">Company &amp; Report Branding</h2>
+                <div class="enterprise-brand-grid" style="margin-top:10px;">
+                    <label>Company name<input id="brandCompanyName" type="text" placeholder="Company name"></label>
+                    <label>Report title<input id="brandReportTitle" type="text" placeholder="Management Report"></label>
+                    <label>Analyst name<input id="brandAnalystName" type="text" placeholder="Analyst"></label>
+                    <label>Department<input id="brandDepartment" type="text" placeholder="Department"></label>
+                    <label>Reporting period<input id="brandPeriod" type="text" placeholder="e.g. Jan–Mar 2026"></label>
+                    <label>Footer text<input id="brandFooter" type="text" placeholder="Confidential"></label>
+                    <label>Primary brand color<input id="brandPrimary" type="color" value="#2563eb"></label>
+                    <label>Secondary brand color<input id="brandSecondary" type="color" value="#06b6d4"></label>
+                </div>
+                <div class="enterprise-brand-actions">
+                    <button type="button" class="payment-primary" onclick="saveCompanyBranding()">Save Branding</button>
+                    <button type="button" class="back-btn" onclick="applyCompanyBranding()">Apply to Dashboard</button>
+                    <label class="back-btn" style="cursor:pointer;padding:7px 10px;">Logo<input id="brandLogoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="selectCompanyLogo(event)"></label>
+                </div>
+                <div class="theme-editor-message" id="brandStatus" role="status" aria-live="polite"></div>
+            </section>
             <section class="data-label-box" aria-labelledby="dataLabelsTitle">
                 <h2 class="upload-title" id="dataLabelsTitle">Chart Data Labels</h2>
                 <div class="data-label-options">
@@ -556,6 +617,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                 <nav class="dz-nav" id="dzNav">
                     <button class="active" data-page="Main" onclick="showPage('Main')">MAIN</button>
                     <button data-page="Trends" onclick="showPage('Trends')">TRENDS</button>
+                    <button data-page="BI" onclick="showPage('BI')">BUSINESS INTELLIGENCE</button>
+                    <button data-page="Quality" onclick="showPage('Quality')">DATA QUALITY</button>
                     <button data-page="Data" onclick="showPage('Data')">DATA</button>
                     <button onclick="createReport()">Reports</button>
                 </nav>
@@ -592,6 +655,20 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                         </div>
                     </div>
 
+                    <!-- Page: BUSINESS INTELLIGENCE -->
+                    <div class="dz-page" id="pageBI">
+                        <div class="bi-grid" id="businessIntelligenceGrid"></div>
+                    </div>
+
+                    <!-- Page: DATA QUALITY -->
+                    <div class="dz-page" id="pageQuality">
+                        <div class="quality-grid" id="dataQualityGrid"></div>
+                        <div class="bi-panel quality-warnings">
+                            <h3>Data quality warnings</h3>
+                            <ul id="dataQualityWarnings"></ul>
+                        </div>
+                    </div>
+
                     <!-- Page: DATA -->
                     <div class="dz-page" id="pageData">
                         <div class="dz-card" style="height:auto;max-height:640px;">
@@ -606,8 +683,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                 <section class="action-toolbar" aria-labelledby="dashboardActionsTitle">
                     <h2 id="dashboardActionsTitle">Dashboard Actions</h2>
                     <div class="action-buttons">
-                        <button type="button" class="action-primary" onclick="applyPromptNow()">✓ Apply Dashboard Description</button>
-                        <button type="button" class="action-primary" onclick="applyPromptNow()">✦ Generate Dashboard</button>
+                        <button type="button" class="action-primary" onclick="applyPromptNow()">✦ Apply Dashboard Description &amp; Generate</button>
                         <button type="button" class="action-secondary" onclick="openChartModal()">⚙ Customize Charts</button>
                         <button type="button" class="action-secondary" onclick="exportFilteredCSV()">⬇ Export Filtered CSV</button>
                         <button type="button" class="action-secondary" onclick="exportFilteredExcel()">▦ Export Filtered Excel</button>
@@ -818,8 +894,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 /* STATE */
 let selectedDashboard = "";
 let currentBillingDashboard = null;
+let companyBranding = {
+    companyName:"", reportTitle:"", analystName:"", department:"",
+    period:"", footer:"", primary:"#2563eb", secondary:"#06b6d4", logo:""
+};
 let rawData = [];
 let filteredData = [];
+let hasUploadedDataset = false;
 let colMeta = {};
 let fieldRoles = {};
 let numCols = [], numericFilterCols = [], catCols = [], dimCols = [], dateCol = null;
@@ -892,6 +973,107 @@ const BACKGROUND_PRESETS = {
     oceanBlue: { name:"Ocean Blue", theme:"oceanBlue", background:"radial-gradient(ellipse at 75% 15%,rgba(34,211,238,.36),transparent 34%),linear-gradient(145deg,#09243b,#10506a 58%,#071b2b)" }
 };
 function T() { return THEMES[currentTheme] || THEMES.navy; }
+
+function brandingStorageKey() {
+    const id = typeof dashboardThemeId === "function" ? dashboardThemeId() : "draft";
+    return `gw-company-branding-v1:${id}`;
+}
+
+function readBrandingFields() {
+    return {
+        companyName: document.getElementById("brandCompanyName")?.value.trim() || "",
+        reportTitle: document.getElementById("brandReportTitle")?.value.trim() || "",
+        analystName: document.getElementById("brandAnalystName")?.value.trim() || "",
+        department: document.getElementById("brandDepartment")?.value.trim() || "",
+        period: document.getElementById("brandPeriod")?.value.trim() || "",
+        footer: document.getElementById("brandFooter")?.value.trim() || "",
+        primary: document.getElementById("brandPrimary")?.value || "#2563eb",
+        secondary: document.getElementById("brandSecondary")?.value || "#06b6d4",
+        logo: companyBranding.logo || ""
+    };
+}
+
+function populateBrandingFields() {
+    const fields = [
+        ["brandCompanyName","companyName"], ["brandReportTitle","reportTitle"],
+        ["brandAnalystName","analystName"], ["brandDepartment","department"],
+        ["brandPeriod","period"], ["brandFooter","footer"]
+    ];
+    fields.forEach(([id, key]) => {
+        const element = document.getElementById(id);
+        if (element) element.value = companyBranding[key] || "";
+    });
+    const primary = document.getElementById("brandPrimary");
+    const secondary = document.getElementById("brandSecondary");
+    if (primary) primary.value = companyBranding.primary || "#2563eb";
+    if (secondary) secondary.value = companyBranding.secondary || "#06b6d4";
+}
+
+function applyCompanyBranding() {
+    companyBranding = readBrandingFields();
+    const companyName = companyBranding.companyName;
+    if (companyName) {
+        const dashTitle = document.getElementById("dashName");
+        if (dashTitle) dashTitle.textContent = companyName;
+    }
+    const logo = document.getElementById("dzLogo");
+    if (logo) {
+        if (companyBranding.logo) logo.innerHTML = `<img src="${companyBranding.logo}" alt="${esc(companyName || "Company")} logo">`;
+        else logo.textContent = companyName ? companyName.charAt(0).toUpperCase() : "📈";
+    }
+    document.documentElement.style.setProperty("--company-primary", companyBranding.primary);
+    document.documentElement.style.setProperty("--company-secondary", companyBranding.secondary);
+    const status = document.getElementById("brandStatus");
+    if (status) { status.className = "theme-editor-message"; status.textContent = "Company branding applied to the dashboard."; }
+    saveCompanyBranding(false);
+}
+
+function saveCompanyBranding(showStatus = true) {
+    companyBranding = readBrandingFields();
+    try {
+        localStorage.setItem(brandingStorageKey(), JSON.stringify(companyBranding));
+        if (showStatus !== false) {
+            const status = document.getElementById("brandStatus");
+            if (status) { status.className = "theme-editor-message"; status.textContent = "Branding saved for this dashboard."; }
+        }
+    } catch (error) {
+        const status = document.getElementById("brandStatus");
+        if (status) { status.className = "theme-editor-message error"; status.textContent = `Branding could not be saved: ${error.message}`; }
+    }
+}
+
+function restoreCompanyBranding() {
+    try {
+        const saved = localStorage.getItem(brandingStorageKey());
+        if (!saved) { populateBrandingFields(); return; }
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") companyBranding = { ...companyBranding, ...parsed };
+    } catch (error) {}
+    populateBrandingFields();
+    applyCompanyBranding();
+}
+
+function selectCompanyLogo(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size > 2 * 1024 * 1024) {
+        const status = document.getElementById("brandStatus");
+        if (status) { status.className = "theme-editor-message error"; status.textContent = "Choose a JPG, PNG or WebP logo smaller than 2 MB."; }
+        event.target.value = "";
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+        companyBranding.logo = String(reader.result || "");
+        saveCompanyBranding(false);
+        applyCompanyBranding();
+    };
+    reader.onerror = () => {
+        const status = document.getElementById("brandStatus");
+        if (status) { status.className = "theme-editor-message error"; status.textContent = "The logo file could not be read."; }
+    };
+    reader.readAsDataURL(file);
+}
 
 const DATA_LABELS_STORAGE_PREFIX = "gw-chart-data-labels-v1:";
 const STANDARD_DATA_LABEL_CHARTS = [
@@ -1688,7 +1870,7 @@ async function loadSavedDashboardForTheme(id) {
         document.getElementById("paymentPage").style.display = "none";
         document.getElementById("reportPage").style.display = "none";
         document.getElementById("dashboardPage").style.display = "block";
-        document.getElementById("dashboardTitle").textContent = data.dashboard_name || selectedDashboard;
+        setDashboardTitle(data.dashboard_name || selectedDashboard);
         document.getElementById("dashName").textContent = data.dashboard_name || selectedDashboard;
         processDataset(data.rows || [], data.dataset_name || "Saved dashboard data", true, true);
         const status = document.getElementById("uploadStatus");
@@ -1748,7 +1930,7 @@ async function downloadExistingArtifact(artifactType) {
     setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 }
 
-// FREE DOWNLOAD FLOW: PDFs are generated in the browser; no payment or server artifact is required.
+// Browser download helpers for generated PDFs and other artifacts.
 function downloadBlobFile(blob, fileName) {
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -1916,6 +2098,7 @@ document.addEventListener("DOMContentLoaded", () => {
     applyThemeVars();
     buildThemePickers();
     loadDataLabelPreferences();
+    restoreCompanyBranding();
     checkUserAuth();
 });
 
@@ -1959,7 +2142,12 @@ function fmtKey(k) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(k)) return `${+k.slice(8)} ${MON[+k.slice(5, 7) - 1]}`;
     return k;
 }
-function isCurrencyName(n) { return /sale|revenue|amount|price|cost|profit|salary|expense|income|value|bill|fee|payroll|spend|paid|total/i.test(n || ""); }
+function isCurrencyName(n) {
+    if (!n) return false;
+    const name = String(n).trim();
+    if (/marks?|scores?|count|quantity|qty|units?|stock quantity|headcount|attendance|students?|tickets?|leads?|impressions?|clicks?|orders?|patients?|admissions?|discharges?|bookings?|shipments?|tasks?|properties|days?|time|rate|percent|percentage|margin|ratio/i.test(name)) return false;
+    return /(sales?|revenue|amount|(?:unit |average |market |stock |inventory |asset |book )?(?:price|value)|cost|profit|salary|payroll|expense|income|bill|fee|spend|paid|budget|balance|outstanding|purchase value|property value|rental income|cash flow|ad spend|transportation cost|average bill|average order value|interest|loan|tax|investment|adr|revpar)/i.test(name);
+}
 function fmtNum(n, cur) {
     if (n === null || n === undefined || isNaN(n)) return "–";
     const a = Math.abs(n); let s;
@@ -1971,6 +2159,22 @@ function fmtNum(n, cur) {
 const fmtM = n => fmtNum(n, agg !== "count" && agg !== "distinct" && isCurrencyName(measure));
 
 /* NAVIGATION */
+function setDashboardTitle(title) {
+    const cleanTitle = String(title || "Dashboard").trim() || "Dashboard";
+    selectedDashboard = cleanTitle;
+    const input = document.getElementById("dashboardTitleInput");
+    if (input) input.value = cleanTitle;
+    const dashName = document.getElementById("dashName");
+    if (dashName) dashName.textContent = cleanTitle;
+}
+function renameDashboardTitle(title) {
+    const cleanTitle = String(title || "").trim();
+    if (!cleanTitle) return;
+    selectedDashboard = cleanTitle;
+    const dashName = document.getElementById("dashName");
+    if (dashName) dashName.textContent = cleanTitle;
+}
+
 const PREF = {
     "Business Dashboard": /sales|revenue|profit/i, "Financial Dashboard": /revenue|profit|amount|income|expense/i,
     "Sales Dashboard": /sales|revenue|amount|total/i, "Inventory Dashboard": /stock|qty|quantity|inventory|value/i,
@@ -2001,9 +2205,10 @@ function openDashboard(type) {
     document.getElementById("homePage").style.display = "none";
     document.getElementById("reportPage").style.display = "none";
     document.getElementById("dashboardPage").style.display = "block";
-    document.getElementById("dashboardTitle").innerText = type;
+    setDashboardTitle(type);
+    restoreCompanyBranding();
     document.getElementById("dashName").innerText = type;
-    if (rawData.length === 0) {
+    if (!hasUploadedDataset) {
         loadSampleData(type);
         void restoreDashboardTheme();
     }
@@ -2032,7 +2237,10 @@ function backToDashboard() {
 }
 function showPage(p) {
     currentPage = p;
-    ["Main", "Trends", "Data"].forEach(n => document.getElementById("page" + n).classList.toggle("show", n === p));
+    ["Main", "Trends", "BI", "Quality", "Data"].forEach(n => {
+        const page = document.getElementById("page" + n);
+        if (page) page.classList.toggle("show", n === p);
+    });
     document.querySelectorAll("#dzNav button[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === p));
     renderAll();
 }
@@ -2320,6 +2528,26 @@ async function handleSelectedDataset(file) {
         document.getElementById("retryUploadButton").style.display = "none";
     } catch (error) {
         const cancelled = activeDatasetUpload && activeDatasetUpload.cancelled;
+        const serverUnreachable = /failed to fetch|networkerror|network interruption|load failed|err[_ -]?(connection|network|internet)|http\s*0/i.test(error.message || "");
+        if (!cancelled && serverUnreachable && file.size <= MAX_LOCAL_PREVIEW_BYTES) {
+            try {
+                progressState.textContent = "Upload server is unreachable. Reading the file directly in your browser...";
+                const rows = await readSmallDataset(file, extension);
+                if (!rows.length) throw new Error("The selected dataset contains no records.");
+                processDataset(rows, file.name, false);
+                status.className = "upload-status success";
+                status.textContent = `Upload server unreachable · Loaded ${rows.length.toLocaleString()} rows locally from ${file.name} (browser fallback)`;
+                progressState.textContent = "File loaded locally; no file data was sent to the upload server.";
+                document.getElementById("retryUploadButton").style.display = "none";
+                return;
+            } catch (fallbackError) {
+                status.className = "upload-status error";
+                status.textContent = `Browser fallback failed: ${fallbackError.message}`;
+                progressState.textContent = status.textContent;
+                document.getElementById("retryUploadButton").style.display = "inline-block";
+                return;
+            }
+        }
         status.className = "upload-status error";
         status.textContent = cancelled ? `Upload cancelled: ${file.name}` : `Upload failed: ${error.message}`;
         progressState.textContent = status.textContent;
@@ -2413,7 +2641,7 @@ function applyDashboardPrompt(prompt) {
     if (!p) return;
 
     selectedDashboard = inferDashboardType(prompt);
-    document.getElementById("dashboardTitle").innerText = selectedDashboard;
+    setDashboardTitle(selectedDashboard);
     document.getElementById("dashName").innerText = selectedDashboard;
 
     const wantedMeasure = [];
@@ -2466,6 +2694,7 @@ function processDataset(data, fileName, isSample, preserveBillingState = false) 
         currentBillingDashboard = null;
         try { sessionStorage.removeItem("gw_current_billing_dashboard"); } catch (e) {}
     }
+    if (!isSample) hasUploadedDataset = true;
     const st = document.getElementById("uploadStatus");
     const rows = normaliseRows(data || []);
     if (rows.length === 0) { st.className = "upload-status error"; st.innerText = "File contains no records."; return; }
@@ -2479,7 +2708,7 @@ function processDataset(data, fileName, isSample, preserveBillingState = false) 
     pickMeasureForType();
     applyDashboardPrompt(prompt);
     loadDataLabelPreferences();
-    document.getElementById("dashboardTitle").innerText = selectedDashboard;
+    setDashboardTitle(selectedDashboard);
     document.getElementById("dashName").innerText = selectedDashboard;
     initControls();
     st.className = "upload-status success";
@@ -2628,6 +2857,7 @@ function initControls() {
     bar.innerHTML = html;
     bar.querySelectorAll("[data-filter-all]").forEach(button => button.onclick = () => setAllMultiFilter(button.dataset.filterAll, true));
     bar.querySelectorAll("[data-filter-clear]").forEach(button => button.onclick = () => setAllMultiFilter(button.dataset.filterClear, false));
+    syncHeaderDateRange();
     ["c2", "c3", "hb", "dn", "stack", "tp"].forEach(id => {
         const sel = document.getElementById("dim_" + id);
         if (sel) sel.innerHTML = dimCols.map(c => `<option value="${esc(c)}" ${c === dimFor[id] ? "selected" : ""}>${esc(c)}</option>`).join("");
@@ -2636,6 +2866,53 @@ function initControls() {
 function onMeasureChange(v) { measure = v; renderAll(); }
 function onAggChange(v) { agg = v; renderAll(); }
 function changeDim(id, col) { dimFor[id] = col; renderAll(); }
+
+function syncHeaderDateRange() {
+    const fromInput = document.getElementById("headerDateFrom");
+    const toInput = document.getElementById("headerDateTo");
+    if (!fromInput || !toInput) return;
+    if (!dateCol) {
+        fromInput.disabled = true;
+        toInput.disabled = true;
+        fromInput.value = "";
+        toInput.value = "";
+        return;
+    }
+    const validDates = rawData.map(row => parseDate(row[dateCol])).filter(Boolean);
+    if (!validDates.length) {
+        fromInput.disabled = true;
+        toInput.disabled = true;
+        return;
+    }
+    const minDate = dayKey(validDates.reduce((a, b) => a < b ? a : b));
+    const maxDate = dayKey(validDates.reduce((a, b) => a > b ? a : b));
+    fromInput.disabled = false;
+    toInput.disabled = false;
+    fromInput.min = minDate;
+    fromInput.max = maxDate;
+    toInput.min = minDate;
+    toInput.max = maxDate;
+    fromInput.value = dateRange.from || minDate;
+    toInput.value = dateRange.to || maxDate;
+}
+
+function setHeaderDateRange() {
+    const fromInput = document.getElementById("headerDateFrom");
+    const toInput = document.getElementById("headerDateTo");
+    const from = fromInput?.value || "";
+    const to = toInput?.value || "";
+    if (from && to && from > to) {
+        alert("Start date must be on or before end date.");
+        syncHeaderDateRange();
+        return;
+    }
+    dateRange = { from, to };
+    const filterFrom = document.getElementById("dateFrom");
+    const filterTo = document.getElementById("dateTo");
+    if (filterFrom) filterFrom.value = from;
+    if (filterTo) filterTo.value = to;
+    renderAll();
+}
 
 function syncSlicerValues() {
     document.querySelectorAll("#slicerBar select[data-col]").forEach(s => {
@@ -2705,10 +2982,16 @@ function setDateRange() {
     const to = document.getElementById("dateTo")?.value || "";
     if (from && to && from > to) { alert("Start date must be on or before end date."); return; }
     dateRange = { from, to };
+    syncHeaderDateRange();
+    const headerFrom = document.getElementById("headerDateFrom");
+    const headerTo = document.getElementById("headerDateTo");
+    if (headerFrom) headerFrom.value = from;
+    if (headerTo) headerTo.value = to;
     renderAll();
 }
 function setDateFilter() {
     dateFilter = document.getElementById("dateFilter")?.value || "";
+    syncHeaderDateRange();
     renderAll();
 }
 function setNumericRange(col) {
@@ -2746,6 +3029,7 @@ function resetFilter() {
     });
     const ds = document.getElementById("dataSearch");
     if (ds) ds.value = "";
+    syncHeaderDateRange();
     renderAll();
 }
 
@@ -2768,9 +3052,9 @@ function renderChips() {
     bar.querySelectorAll("[data-remove-filter]").forEach(button => button.onclick = () => setFilter(button.dataset.removeFilter, "", true));
     bar.querySelectorAll("[data-clear-range]").forEach(button => button.onclick = () => clearNumericRange(button.dataset.clearRange));
     const clearExactDate = bar.querySelector("[data-clear-exact-date]");
-    if (clearExactDate) clearExactDate.onclick = () => { dateFilter = ""; renderAll(); };
+    if (clearExactDate) clearExactDate.onclick = () => { dateFilter = ""; syncHeaderDateRange(); renderAll(); };
     const clearDate = bar.querySelector("[data-clear-date-range]");
-    if (clearDate) clearDate.onclick = () => { dateRange = { from:"", to:"" }; renderAll(); };
+    if (clearDate) clearDate.onclick = () => { dateRange = { from:"", to:"" }; syncHeaderDateRange(); renderAll(); };
 }
 function clearNumericRange(col) { delete numericRanges[col]; renderAll(); }
 
@@ -2818,26 +3102,86 @@ function renderAll() {
     renderInsights();
     if (currentPage === "Main") renderMainPage();
     else if (currentPage === "Trends") renderTrendsPage();
+    else if (currentPage === "BI") renderBusinessIntelligence();
+    else if (currentPage === "Quality") renderDataQuality();
     else renderDataPage();
+}
+
+function previousPeriodRows(rows) {
+    if (!dateCol) return [];
+    let startKey = dateRange.from;
+    let endKey = dateRange.to;
+    if (!startKey || !endKey) {
+        const dates = rows.map(row => parseDate(row[dateCol])).filter(Boolean);
+        if (!dates.length) return [];
+        startKey = dayKey(dates.reduce((a, b) => a < b ? a : b));
+        endKey = dayKey(dates.reduce((a, b) => a > b ? a : b));
+    }
+    const start = parseDate(startKey);
+    const end = parseDate(endKey);
+    if (!start || !end) return [];
+    const duration = Math.max(1, Math.floor((end - start) / 86400000) + 1);
+    const previousEnd = new Date(start);
+    previousEnd.setDate(previousEnd.getDate() - 1);
+    const previousStart = new Date(previousEnd);
+    previousStart.setDate(previousStart.getDate() - duration + 1);
+    const oldDateFilter = dateFilter;
+    const oldDateRange = dateRange;
+    dateFilter = "";
+    dateRange = { from:"", to:"" };
+    const previous = rawData.filter(row => {
+        const date = parseDate(row[dateCol]);
+        if (!date) return false;
+        const key = dayKey(date);
+        return key >= dayKey(previousStart) && key <= dayKey(previousEnd) && rowPasses(row);
+    });
+    dateFilter = oldDateFilter;
+    dateRange = oldDateRange;
+    return previous;
+}
+
+function kpiChange(current, previous) {
+    if (!Number.isFinite(current) || !Number.isFinite(previous) || previous === 0) {
+        return { text:"— vs previous", direction:"" };
+    }
+    const change = ((current - previous) / Math.abs(previous)) * 100;
+    return {
+        text:`${change >= 0 ? "▲" : "▼"} ${Math.abs(change).toFixed(1)}% vs previous`,
+        direction:change >= 0 ? "up" : "down"
+    };
 }
 
 function renderKPIs() {
     const rows = filteredData;
+    const previous = previousPeriodRows(rows);
     const vals = measure ? rows.map(r => parseNum(r[measure])).filter(x => x !== null) : [];
+    const prevVals = measure ? previous.map(r => parseNum(r[measure])).filter(x => x !== null) : [];
     const cur = agg !== "count" && agg !== "distinct" && isCurrencyName(measure);
     const sum = vals.reduce((a, b) => a + b, 0);
-    const d0 = dimFor.c2, distinct0 = new Set(rows.map(r => r[d0])).size;
+    const prevSum = prevVals.reduce((a, b) => a + b, 0);
+    const average = vals.length ? sum / vals.length : null;
+    const prevAverage = prevVals.length ? prevSum / prevVals.length : null;
+    const highest = vals.length ? vals.reduce((a, b) => Math.max(a, b), -Infinity) : null;
+    const prevHighest = prevVals.length ? prevVals.reduce((a, b) => Math.max(a, b), -Infinity) : null;
+    const lowest = vals.length ? vals.reduce((a, b) => Math.min(a, b), Infinity) : null;
+    const prevLowest = prevVals.length ? prevVals.reduce((a, b) => Math.min(a, b), Infinity) : null;
+    const d0 = dimFor.c2;
+    const distinct0 = d0 ? new Set(rows.map(r => r[d0]).filter(v => v !== "" && v !== null)).size : 0;
+    const prevDistinct0 = d0 ? new Set(previous.map(r => r[d0]).filter(v => v !== "" && v !== null)).size : 0;
     const second = numCols.find(c => c !== measure);
     const secSum = second ? rows.reduce((a, r) => a + (parseNum(r[second]) || 0), 0) : null;
+    const prevSecSum = second ? previous.reduce((a, r) => a + (parseNum(r[second]) || 0), 0) : null;
     const k = [
-        { ic: "🧾", v: rows.length.toLocaleString(), l: "Total records" },
-        { ic: "💰", v: measure ? fmtNum(aggregate(rows), cur) : "–", l: measure ? aggName() : "No numeric column" },
-        { ic: "📊", v: vals.length ? fmtNum(sum / vals.length, cur) : "–", l: measure ? `Average ${measure}` : "" },
-        { ic: "🔝", v: vals.length ? fmtNum(vals.reduce((a, b) => Math.max(a, b), -Infinity), cur) : "–", l: measure ? `Highest ${measure}` : "" },
-        { ic: "🧩", v: distinct0.toLocaleString(), l: `Distinct ${d0}` },
-        second ? { ic: "➕", v: fmtNum(secSum, isCurrencyName(second)), l: `Total ${second}` } : { ic: "📉", v: vals.length ? fmtNum(vals.reduce((a, b) => Math.min(a, b), Infinity), cur) : "–", l: measure ? `Lowest ${measure}` : "" }
+        { ic:"🧾", v:rows.length.toLocaleString(), l:"Total records", change:kpiChange(rows.length, previous.length) },
+        { ic:"💰", v:measure ? fmtNum(aggregate(rows), cur) : "–", l:measure ? aggName() : "No numeric column", change:kpiChange(measure ? aggregate(rows) : NaN, measure ? aggregate(previous) : NaN) },
+        { ic:"📊", v:average === null ? "–" : fmtNum(average, cur), l:measure ? `Average ${measure}` : "", change:kpiChange(average, prevAverage) },
+        { ic:"🔝", v:highest === null ? "–" : fmtNum(highest, cur), l:measure ? `Highest ${measure}` : "", change:kpiChange(highest, prevHighest) },
+        { ic:"🧩", v:distinct0.toLocaleString(), l:d0 ? `Distinct ${d0}` : "Distinct values", change:kpiChange(distinct0, prevDistinct0) },
+        second ? { ic:"➕", v:fmtNum(secSum, isCurrencyName(second)), l:`Total ${second}`, change:kpiChange(secSum, prevSecSum) } : { ic:"📉", v:lowest === null ? "–" : fmtNum(lowest, cur), l:measure ? `Lowest ${measure}` : "", change:kpiChange(lowest, prevLowest) }
     ];
-    document.getElementById("kpiRow").innerHTML = k.map(x => `<div class="dz-kpi"><div><div class="dz-kpi-val">${esc(x.v)}</div><div class="dz-kpi-lab">${esc(x.l)}</div></div><div class="dz-kpi-ic">${x.ic}</div></div>`).join("");
+    document.getElementById("kpiRow").innerHTML = k.map(x =>
+        `<div class="dz-kpi"><div><div class="dz-kpi-val">${esc(x.v)}</div><div class="dz-kpi-lab">${esc(x.l)}</div><div class="dz-kpi-change ${x.change.direction}">${esc(x.change.text)}</div></div><div class="dz-kpi-ic">${x.ic}</div></div>`
+    ).join("");
 }
 
 function renderInsights() {
@@ -4451,4 +4795,6 @@ async function generatePDF(target) {
 <!-- ===== END GW ASSISTANT ===== -->
 
 </body>
+
+
 </html>
