@@ -253,6 +253,7 @@ def streamlit_dashboard_page():
     return redirect(f"{streamlit_url}/?gw_auth_token={bridge_token}")
 
 
+@app.route("/h", methods=["GET"])
 @app.route("/p", methods=["GET"])
 def dashboard_page():
     """Serves the GW Dashboard Generator page."""
