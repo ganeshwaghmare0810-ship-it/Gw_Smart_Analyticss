@@ -48,7 +48,7 @@ SUPPORT_EMAIL = os.getenv("GW_SUPPORT_EMAIL", "gwsmartanalytics0810@gmail.com")
 
 
 def _public_base_url() -> str:
-    return os.getenv("GW_PUBLIC_BASE_URL", "http://127.0.0.1:5000").rstrip("/")
+    return os.getenv("GW_PUBLIC_BASE_URL", "https://gw-smart-analyticss.onrender.com").rstrip("/")
 
 
 def _smtp_ready() -> bool:
