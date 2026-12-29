@@ -289,7 +289,49 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
     .dash-background-layer { display:block !important; }
     .dash-hero, .tool-row, .filter-panel, .action-toolbar { display:none !important; }
     #dashCanvas, #reportContentArea { break-inside:avoid; }
+    .printing-report .report-actions { display:none !important; }
+    .printing-report .report-cover,
+    .printing-report .report-toc { break-after:page; }
+    .printing-report .report-card,
+    .printing-report .report-section,
+    .printing-report .dz-card { break-inside:avoid; }
 }
+
+/* Premium board-report presentation */
+#reportPage { background:#f8fafc; color:#172033; }
+#reportPage .main-container { background:#f8fafc; }
+#reportPage .dash-hero { background:#f8fafc; color:#172033; border-bottom:1px solid #dbe2ea; }
+#reportPage .dash-hero-sub { color:#64748b; }
+#reportPage .pdf-btn { background:#17365d; color:#fff; min-width:170px; }
+#reportPage .pdf-btn.loading { background:#315b86; cursor:wait; opacity:.85; }
+#reportContentArea {
+    --tz-bg:#ffffff; --tz-card:#ffffff; --tz-border:#dbe2ea; --tz-text:#172033;
+    --tz-muted:#64748b; --tz-accent:#1e3a5f; --tz-kpinum:#1e3a5f; --tz-grid:rgba(30,58,95,.12);
+    background:#ffffff!important; color:#172033!important; border:1px solid #dbe2ea!important;
+    font-family:Arial,sans-serif;
+}
+#reportContentArea .report-card,
+#reportContentArea .report-section,
+#reportContentArea .dz-card,
+#reportContentArea .report-toc,
+#reportContentArea .report-cover { background:#fff!important; color:#172033!important; border-color:#dbe2ea!important; }
+#reportContentArea .report-cover { min-height:0!important; padding:24px 32px!important; background:linear-gradient(145deg,#ffffff,#f1f5f9)!important; }
+#reportContentArea .report-cover h1 { font-size:28px!important; margin:12px 0 6px!important; color:#123b70!important; }
+#reportContentArea .report-toc { padding:12px 18px!important; }
+#reportContentArea .report-toc ol { columns:2; }
+#reportContentArea .report-card { padding:16px!important; }
+#reportContentArea .report-sub,
+#reportContentArea .report-cover-lead,
+#reportContentArea .report-highlight-label,
+#reportContentArea .report-metric-label,
+#reportContentArea .report-metric-source { color:#64748b!important; }
+#reportContentArea .report-highlight-value,
+#reportContentArea .report-metric-value { color:#1e3a5f!important; }
+.report-chart-explanation { background:#f8fafc; border:1px solid #dbe2ea; border-radius:8px; padding:10px 12px; margin-top:8px; font-size:11px; line-height:1.55; break-inside:avoid; }
+.report-chart-explanation h4 { color:#123b70; margin:0 0 6px; font-size:12px; }
+.report-chart-explanation p { margin:3px 0; color:#334155; }
+.report-chart-explanation strong { color:#172033; }
+.report-chart-wrap { break-inside:avoid; page-break-inside:avoid; }
 
 .report-card { background: var(--tz-card); border: 1px solid var(--tz-border); border-radius: 14px; padding: 22px; margin-bottom: 14px; }
 .report-card h3 { font-size: 18px; margin-bottom: 6px; }
@@ -315,6 +357,23 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .report-table { width:100%; border-collapse:collapse; font-size:11px; }
 .report-table th, .report-table td { text-align:left; padding:7px; border-bottom:1px solid var(--tz-grid); }
 .report-table th { color:var(--tz-muted); }
+.report-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.report-actions button { background:var(--tz-card); color:var(--tz-text); border:1px solid var(--tz-border); }
+.report-cover { min-height:520px; display:flex; flex-direction:column; justify-content:space-between; background:linear-gradient(145deg,var(--tz-card),var(--tz-bg)); border:1px solid var(--tz-border); border-radius:14px; padding:42px; margin-bottom:14px; break-after:page; }
+.report-cover-brand { display:flex; align-items:center; gap:14px; }
+.report-cover-logo { width:58px; height:58px; border-radius:50%; border:2px solid var(--tz-accent); display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:24px; }
+.report-cover-logo img { width:100%; height:100%; object-fit:cover; }
+.report-cover h1 { margin:18px 0 8px; font-size:34px; }
+.report-cover-lead { color:var(--tz-muted); font-size:14px; }
+.report-cover-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 24px; margin-top:30px; }
+.report-cover-item { border-bottom:1px solid var(--tz-grid); padding:8px 0; }
+.report-cover-item span { display:block; color:var(--tz-muted); font-size:10px; text-transform:uppercase; }
+.report-cover-item strong { display:block; margin-top:3px; font-size:13px; }
+.report-toc { background:var(--tz-card); border:1px solid var(--tz-border); border-radius:14px; padding:22px; margin-bottom:14px; break-after:page; }
+.report-toc h2 { margin-bottom:12px; }
+.report-toc ol { columns:2; padding-left:22px; }
+.report-toc li { margin:7px 0; font-size:12px; }
+.report-data-status { color:#d97706; font-weight:bold; }
 @media (max-width:700px) { .report-section-grid { grid-template-columns:1fr; } }
 
 /* Modal overlay (used by the Visualizations builder) */
@@ -709,7 +768,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
             </div>
         </div>
         <div class="top-actions">
-            <button class="pdf-btn" onclick="generatePDF('report')">⬇ Download Report</button>
+            <button class="pdf-btn" id="reportDownloadButtonTop" type="button" onclick="generatePDF('report')">⬇ Download Report</button>
             <button class="back-btn" onclick="backToDashboard()">← Back to Dashboard</button>
         </div>
     </div>
@@ -724,6 +783,44 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                 <div class="dash-background-art" id="reportBackgroundArt"></div>
                 <div class="dash-background-overlay" id="reportBackgroundOverlay"></div>
             </div>
+            <section class="report-cover" id="reportCover">
+                <div>
+                    <div class="report-cover-brand">
+                        <div class="report-cover-logo" id="reportCoverLogo">GW</div>
+                        <div>
+                            <strong id="reportCoverCompany">GW SMART ANALYTICS</strong>
+                            <div class="report-cover-lead">Enterprise Business Intelligence</div>
+                        </div>
+                    </div>
+                    <h1 id="reportCoverTitle">Comprehensive Analytics Report</h1>
+                    <div class="report-cover-lead" id="reportCoverSubtitle">Automated management analysis</div>
+                </div>
+                <div class="report-cover-grid">
+                    <div class="report-cover-item"><span>Dashboard type</span><strong id="reportCoverDashboard">Data not available</strong></div>
+                    <div class="report-cover-item"><span>Reporting period</span><strong id="reportCoverPeriod">Data not available</strong></div>
+                    <div class="report-cover-item"><span>Generation date</span><strong id="reportCoverDate">Data not available</strong></div>
+                    <div class="report-cover-item"><span>Analyst</span><strong id="reportCoverAnalyst">Data not available</strong></div>
+                    <div class="report-cover-item"><span>Department</span><strong id="reportCoverDepartment">Data not available</strong></div>
+                    <div class="report-cover-item"><span>Report / Dashboard ID</span><strong id="reportCoverIds">Data not available</strong></div>
+                    <div class="report-cover-item"><span>Data source</span><strong id="reportCoverSource">Uploaded dataset</strong></div>
+                    <div class="report-cover-item"><span>Confidentiality</span><strong id="reportCoverConfidentiality">CONFIDENTIAL</strong></div>
+                </div>
+            </section>
+            <nav class="report-toc" aria-label="Table of contents">
+                <h2>Table of Contents</h2>
+                <ol>
+                    <li>Executive Summary</li>
+                    <li>KPI and Performance Analysis</li>
+                    <li>Trend and Period Analysis</li>
+                    <li>Category and Segment Analysis</li>
+                    <li>Financial Performance</li>
+                    <li>Statistical and Correlation Analysis</li>
+                    <li>Data Quality and Validation</li>
+                    <li>Business Intelligence and Risks</li>
+                    <li>Recommendations and Action Plan</li>
+                    <li>Visualizations and Appendix</li>
+                </ol>
+            </nav>
             <div class="report-card">
                 <h3 id="reportHeaderTitle">Executive Summary</h3>
                 <div class="report-sub" id="reportSubtitle">Automated Intelligence Assessment</div>
@@ -737,8 +834,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                 <div class="report-text" id="reportInsights"></div>
             </div>
             <div class="dz-grid2" style="margin-top:0">
-                <div class="dz-card tall"><div class="dz-card-h"><div class="dz-card-t" id="rt_1">Trend</div></div><div class="dz-cv"><canvas id="reportChart1"></canvas></div></div>
-                <div class="dz-card tall"><div class="dz-card-h"><div class="dz-card-t" id="rt_2">Breakdown</div></div><div class="dz-cv"><canvas id="reportChart2"></canvas></div></div>
+                <div class="report-chart-wrap">
+                    <div class="dz-card tall"><div class="dz-card-h"><div class="dz-card-t" id="rt_1">Trend</div></div><div class="dz-cv"><canvas id="reportChart1"></canvas></div></div>
+                    <div class="report-chart-explanation" id="reportFigure1"></div>
+                </div>
+                <div class="report-chart-wrap">
+                    <div class="dz-card tall"><div class="dz-card-h"><div class="dz-card-t" id="rt_2">Breakdown</div></div><div class="dz-cv"><canvas id="reportChart2"></canvas></div></div>
+                    <div class="report-chart-explanation" id="reportFigure2"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -3105,6 +3208,7 @@ function renderAll() {
     else if (currentPage === "BI") renderBusinessIntelligence();
     else if (currentPage === "Quality") renderDataQuality();
     else renderDataPage();
+    if (document.getElementById("reportPage")?.style.display === "block") createReport(true);
 }
 
 function previousPeriodRows(rows) {
@@ -4117,6 +4221,26 @@ function createReport(keepPage) {
     document.getElementById("reportGeneratedDate").innerText = `Generated ${generatedText}`;
     document.getElementById("reportSubtitle").innerText = `${T().name} theme · ${generatedText}`;
     buildThemePickers();
+    const reportId = `GW-${generatedAt.getFullYear()}-${String(generatedAt.getMonth() + 1).padStart(2, "0")}${String(generatedAt.getDate()).padStart(2, "0")}-${String(Math.floor(generatedAt.getTime() / 1000)).slice(-6)}`;
+    const dashboardId = currentBillingDashboard?.dashboard_id || "Draft dashboard";
+    const coverCompany = document.getElementById("reportCoverCompany");
+    const coverLogo = document.getElementById("reportCoverLogo");
+    if (coverCompany) coverCompany.textContent = companyBranding.companyName || "GW SMART ANALYTICS";
+    if (coverLogo) {
+        coverLogo.innerHTML = companyBranding.logo
+            ? `<img src="${esc(companyBranding.logo)}" alt="${esc(companyBranding.companyName || "Company")} logo">`
+            : esc(companyBranding.companyName ? companyBranding.companyName.charAt(0).toUpperCase() : "GW");
+    }
+    document.getElementById("reportCoverTitle").textContent = companyBranding.reportTitle || `${selectedDashboard} · Analytical Report`;
+    document.getElementById("reportCoverSubtitle").textContent = `${selectedDashboard} · Professional Business Intelligence Report`;
+    document.getElementById("reportCoverDashboard").textContent = selectedDashboard || "Data not available";
+    document.getElementById("reportCoverPeriod").textContent = companyBranding.period || (dateCol ? `Detected from ${dateCol}` : "Data not available");
+    document.getElementById("reportCoverDate").textContent = generatedText;
+    document.getElementById("reportCoverAnalyst").textContent = companyBranding.analystName || "Data not available";
+    document.getElementById("reportCoverDepartment").textContent = companyBranding.department || "Data not available";
+    document.getElementById("reportCoverIds").textContent = `${reportId} / ${dashboardId}`;
+    document.getElementById("reportCoverSource").textContent = activeDataLabelSource || "Uploaded dataset";
+    document.getElementById("reportCoverConfidentiality").textContent = companyBranding.footer || "CONFIDENTIAL";
 
     const rows = filteredData;
     const columns = Object.keys(rawData[0] || {});
@@ -4463,15 +4587,46 @@ function createReport(keepPage) {
         ? `<p>${esc(domainValueColumn)} totals ${changeText} across the available periods, from ${esc(fmtKey(firstPeriod.key))} (${esc(fmtNum(firstPeriod.value, currency(domainValueColumn)))}) to ${esc(fmtKey(lastPeriod.key))} (${esc(fmtNum(lastPeriod.value, currency(domainValueColumn)))}).</p>
             <p>Trend is grouped by ${trendGranularity} using ${esc(dateColumn)} and is based only on valid numeric/date pairs.</p>`
         : `<p>${dateColumn ? `A reliable multi-period trend could not be calculated from valid ${esc(dateColumn)} and ${esc(domainValueColumn || "numeric metric")} values.` : "No date field was detected, so a time-based trend cannot be calculated."}</p>`;
-    const qualityHtml = `<p><b>Missing values:</b> ${missingCells.toLocaleString()} of ${possibleCells.toLocaleString()} filtered cells (${possibleCells ? (missingCells / possibleCells * 100).toFixed(2) : "0.00"}%).</p>
-        <p><b>Exact duplicate rows:</b> ${duplicateCount.toLocaleString()} in the filtered view. Duplicates are reported and retained.</p>
-        <p><b>Invalid numeric values:</b> ${invalidNumeric.toLocaleString()} non-empty cells across detected numeric columns.
-        ${dateColumn ? `<b>Unparseable dates:</b> ${invalidDates.toLocaleString()} non-empty values in ${esc(dateColumn)}.` : "<b>Date validation:</b> No date column detected."}</p>`;
+    const invalidDateCount = invalidDates || 0;
+    const missingPenalty = possibleCells ? missingCells / possibleCells : 0;
+    const duplicatePenalty = rows.length ? duplicateCount / rows.length : 0;
+    const numericCellCount = rows.length * numCols.length;
+    const invalidNumericPenalty = numericCellCount ? invalidNumeric / numericCellCount : 0;
+    const invalidDatePenalty = dateColumn && rows.length ? invalidDateCount / rows.length : 0;
+    const qualityScore = Math.max(0, Math.min(100, (1 - (missingPenalty + duplicatePenalty + invalidNumericPenalty + invalidDatePenalty) / 4) * 100));
+    const qualityStatus = qualityScore >= 90 ? "Strong" : qualityScore >= 75 ? "Acceptable" : qualityScore >= 60 ? "Needs attention" : "High risk";
+    const qualityHtml = `<div class="report-metric-grid">
+            <div class="report-metric"><div class="report-metric-label">Data quality score</div><div class="report-metric-value">${qualityScore.toFixed(1)}%</div><div class="report-metric-source">${qualityStatus}; formula: 100 × (1 − average of missing, duplicate, invalid numeric and invalid date rates)</div></div>
+            <div class="report-metric"><div class="report-metric-label">Missing values</div><div class="report-metric-value">${missingCells.toLocaleString()}</div><div class="report-metric-source">${possibleCells ? (missingPenalty * 100).toFixed(2) : "0.00"}% of filtered cells</div></div>
+            <div class="report-metric"><div class="report-metric-label">Duplicate rows</div><div class="report-metric-value">${duplicateCount.toLocaleString()}</div><div class="report-metric-source">Detected; original and filtered data retained</div></div>
+            <div class="report-metric"><div class="report-metric-label">Invalid values</div><div class="report-metric-value">${(invalidNumeric + invalidDateCount).toLocaleString()}</div><div class="report-metric-source">${invalidNumeric.toLocaleString()} numeric / ${invalidDateCount.toLocaleString()} date</div></div>
+        </div>
+        ${dateColumn ? `<p><b>Incorrect date values:</b> ${invalidDateCount.toLocaleString()} non-empty values in ${esc(dateColumn)} were not recognized.</p>` : "<p><b>Incorrect date validation:</b> No date column detected.</p>"}
+        <p><b>Cleaning log:</b> No source rows were silently modified or removed. This report validates the uploaded data and reports defects in the filtered view.</p>`;
+    const percentile = (sorted, fraction) => {
+        if (!sorted.length) return null;
+        const position = (sorted.length - 1) * fraction;
+        const lower = Math.floor(position), upper = Math.ceil(position);
+        return lower === upper ? sorted[lower] : sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower);
+    };
     const numericSummaryHtml = numCols.length && rows.length
-        ? `<table class="report-table"><thead><tr><th>Measure</th><th>Valid values</th><th>Total</th><th>Average</th><th>Minimum</th><th>Maximum</th></tr></thead><tbody>${numCols.slice(0, 10).map(column => {
-            const values = valuesFor(column);
-            return `<tr><td>${esc(column)}</td><td>${values.length.toLocaleString()}</td><td>${esc(fmtNum(sumFor(column), currency(column)))}</td><td>${esc(fmtNum(averageFor(column), currency(column)))}</td><td>${esc(fmtNum(minFor(column), currency(column)))}</td><td>${esc(fmtNum(maxFor(column), currency(column)))}</td></tr>`;
-        }).join("")}</tbody></table>${numCols.length > 10 ? `<p>Summary limited to the first 10 of ${numCols.length} numeric columns.</p>` : ""}`
+        ? `<table class="report-table"><thead><tr><th>Measure</th><th>Valid</th><th>Mean</th><th>Median</th><th>Mode</th><th>Std. deviation</th><th>Variance</th><th>Min / P25</th><th>P75 / Max</th><th>IQR outliers</th></tr></thead><tbody>${numCols.slice(0, 12).map(column => {
+            const values = valuesFor(column).slice().sort((a, b) => a - b);
+            if (!values.length) return `<tr><td>${esc(column)}</td><td>0</td><td colspan="8">Data not available</td></tr>`;
+            const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+            const median = percentile(values, 0.5);
+            const q1 = percentile(values, 0.25), q3 = percentile(values, 0.75);
+            const iqr = q3 - q1;
+            const outliers = iqr > 0 ? values.filter(value => value < q1 - 1.5 * iqr || value > q3 + 1.5 * iqr).length : 0;
+            const variance = values.length > 1 ? values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1) : 0;
+            const std = Math.sqrt(variance);
+            const counts = new Map();
+            values.forEach(value => counts.set(value, (counts.get(value) || 0) + 1));
+            let mode = null, modeCount = 0;
+            counts.forEach((count, value) => { if (count > modeCount) { mode = value; modeCount = count; } });
+            return `<tr><td>${esc(column)}</td><td>${values.length.toLocaleString()}</td><td>${esc(fmtNum(mean, currency(column)))}</td><td>${esc(fmtNum(median, currency(column)))}</td><td>${modeCount > 1 ? esc(fmtNum(mode, currency(column))) : "No repeated mode"}</td><td>${esc(fmtNum(std, currency(column)))}</td><td>${esc(fmtNum(variance, currency(column)))}</td><td>${esc(fmtNum(values[0], currency(column)))} / ${esc(fmtNum(q1, currency(column)))}</td><td>${esc(fmtNum(q3, currency(column)))} / ${esc(fmtNum(values[values.length - 1], currency(column)))}</td><td>${outliers.toLocaleString()}</td></tr>`;
+        }).join("")}</tbody></table>${numCols.length > 12 ? `<p>Statistical summary limited to the first 12 of ${numCols.length} numeric columns.</p>` : ""}
+        <p><b>Method:</b> Quartiles use linear interpolation; variance and standard deviation use the sample formulas (n − 1 denominator). Outliers use Tukey's 1.5 × IQR rule. Pearson correlation in the insights section is descriptive and does not prove causation.</p>`
         : `<p>No numeric values were available for statistical summary.</p>`;
     const recommendations = [];
     const outOfStockMetric = domainMetrics.find(item => item.label === "Out-of-stock products");
@@ -4495,18 +4650,52 @@ function createReport(keepPage) {
     if (!rows.length) limitations.push("The current filter selection returned zero records; calculated metrics are intentionally unavailable.");
     if (!limitations.length) limitations.push("All displayed measures use available dataset fields and the active filters; results are descriptive and depend on source data quality.");
     const section = (title, body) => `<section class="report-section"><h3>${esc(title)}</h3>${body}</section>`;
+    const status = !rows.length ? "Needs Attention" : qualityScore >= 75 && (!changeText.includes("decreased") || trendGroups.length === 0) ? "Good" : "Average";
+    const missingAssessment = [
+        ["Company and industry information", companyBranding.companyName && companyBranding.department ? "Partially Available" : "Data not available", "Company name and industry fields are not part of the tabular dataset unless provided in report branding."],
+        ["Reporting period", dateColumn ? "Available" : "Data not available", dateColumn ? `Detected date field: ${dateColumn}` : "Provide a valid date column."],
+        ["Revenue / sales", numericAmount || selectedMetric ? "Available" : "Data not available", numericAmount || selectedMetric ? `Detected measure: ${numericAmount || selectedMetric}` : "Provide revenue or sales values."],
+        ["Profit / expenses", domainMetrics.some(item => item.label.includes("profit") || item.label.includes("Profit")) || domainExpenseColumn ? "Partially Available" : "Data not available", "Explicit profit and expense fields are detected only when validated column meanings support them."],
+        ["Targets / prior period", "Data not available", "Provide explicit prior-period data or target values; the report will not infer or invent them."],
+        ["Products / regions / customers", productCol || categoryCol ? "Partially Available" : "Data not available", [productCol ? `Product: ${productCol}` : "", categoryCol ? `Category/region: ${categoryCol}` : ""].filter(Boolean).join("; ") || "Provide dimension fields."],
+        ["Inventory / HR / operations", ["Inventory Dashboard","HR Dashboard","Production Dashboard"].includes(selectedDashboard) ? "Partially Available" : "Data not available", "Applicable only when the uploaded dataset contains inventory, employee, attendance or production fields."]
+    ];
+    const missingAssessmentHtml = `<table class="report-table"><thead><tr><th>Information</th><th>Assessment</th><th>Evidence / additional need</th></tr></thead><tbody>${missingAssessment.map(([name, result, evidence]) => `<tr><td>${esc(name)}</td><td><b>${esc(result)}</b></td><td>${esc(evidence)}</td></tr>`).join("")}</tbody></table>`;
+    const scorecardHtml = `<table class="report-table"><thead><tr><th>KPI</th><th>Actual</th><th>Target</th><th>Variance</th><th>Change</th><th>Status</th></tr></thead><tbody>${domainMetrics.map(item => `<tr><td>${esc(item.label)}</td><td>${esc(item.value ?? "Data not available")}</td><td>Data not available</td><td>Data not available</td><td>Data not available</td><td>${item.value === null ? "Data not available" : "Observed"}</td></tr>`).join("")}</tbody></table>`;
+    const actionRows = recommendations.slice(0, 5).map((line, index) => {
+        const priority = index === 0 ? "High" : "Medium";
+        const timing = index === 0 ? "Immediate" : "Short term";
+        return `<tr><td>${esc(line)}</td><td>${esc(findings[index] || "Derived from the uploaded dataset")}</td><td>Responsible department: Data not available</td><td>${timing === "Immediate" ? "Suggested: immediate" : "Suggested: 30–90 days"}</td><td>Data not available</td><td>Data not available</td><td>${priority}</td></tr>`;
+    }).join("");
+    const actionHtml = actionRows
+        ? `<table class="report-table"><thead><tr><th>Action</th><th>Supporting Finding</th><th>Owner / Department</th><th>Deadline</th><th>Budget</th><th>Expected Result</th><th>Priority</th></tr></thead><tbody>${actionRows}</tbody></table>`
+        : `<p>Data not available. A management action plan requires an evidence-based finding and a defined responsible department.</p>`;
+    const forecastHtml = trendGroups.length >= 6
+        ? `<p>Forecast unavailable under the current interface. The reporting engine must be upgraded to provide a linear or moving-average estimate. Historical records are sufficient to consider forecasting, but no predicted values are calculated because the method and uncertainty have not been validated.</p>`
+        : `<p>Forecast not available: at least six valid historical periods are required; current valid trend periods: ${trendGroups.length}. No forecast values are presented as actual results.</p>`;
+    const conclusionLines = [];
+    conclusionLines.push(`Overall performance: <b>${status}</b>. This conclusion is based on data quality ${qualityStatus.toLowerCase()} (${qualityScore.toFixed(1)}%) and the observed period comparison.`);
+    if (findings.length) conclusionLines.push(`Major chart interpretation: Figure 1 shows the period trend and Figure 2 shows category or group contribution, subject to available fields.`);
+    conclusionLines.push(`Three biggest strengths: ${topGroup ? esc(topGroup.key) + " leads the available category comparison." : "Data not available."} · ${visibleMetrics[0] ? esc(visibleMetrics[0].label) + " is available as a reported KPI." : "No applicable KPI available."} · ${trendGroups.length > 1 ? "A valid historical trend is available." : "Data not available."}`);
+    conclusionLines.push(`Three biggest problems: ${missingDomainMetrics[0] ? esc(missingDomainMetrics[0]) + " is unavailable." : "No validated domain gap identified."} · ${missingCells ? missingCells + " missing cells require attention." : "No missing cells identified."} · ${changeText.startsWith("decreased") ? "The latest period is lower than the first valid period." : "A negative trend could not be established."}`);
+    conclusionLines.push(`Top three management actions: ${recommendations.slice(0, 3).map((line, index) => `${index + 1}) ${esc(line)} (deadline: ${index === 0 ? "immediate" : "30–90 days"})`).join(" ") || "Data not available."}`);
     const reportSections = [
+        section("Missing Data Assessment", missingAssessmentHtml),
         section("Dataset Overview", overviewHtml),
-        section("Important KPIs", metricHtml),
+        section("Company Performance Scorecard", scorecardHtml),
         section(`${selectedDashboard} Analysis`, `<ul>${findings.map(line => `<li>${esc(line)}</li>`).join("")}</ul>`),
         ...(incomeExpenseHtml ? [section("Income & Expense Analysis", incomeExpenseHtml)] : []),
         section("Trend Analysis", trendHtml),
         section("Category / Group Analysis", categoryHtml),
+        section("Forecast and Predictive Analytics", forecastHtml),
         section("Data Quality Analysis", qualityHtml),
+        section("Root Cause and Risk Assessment", `<p><b>Major gaps:</b> ${changeText || "Data not available"}.</p><p><b>Possible reason:</b> Not available from the uploaded data; do not infer causation.</p><p><b>Mitigation:</b> ${missingCells ? "Correct missing and invalid records before management decisions." : "Continue monitoring the validated KPIs."}</p>`),
+        section("Management Action Plan", actionHtml),
+        section("Final Conclusion", `<p>${conclusionLines.join("</p><p>")}</p>`),
         section("Recommendations", `<ul>${recommendations.map(line => `<li>${line}</li>`).join("") || "<li>No evidence-based recommendations are available for an empty filtered dataset.</li>"}</ul>`),
         section("Limitations & Missing Data", `<ul>${limitations.map(line => `<li>${esc(line)}</li>`).join("")}</ul>`)
     ];
-    if (selectedDashboard === "Data Analytics Dashboard") reportSections.splice(2, 0, section("Numeric Statistical Summary", numericSummaryHtml));
+    if (numCols.length) reportSections.splice(5, 0, section("Statistical Analysis", numericSummaryHtml));
     document.getElementById("reportDetailSections").innerHTML = reportSections.join("");
     renderInsights();
 
@@ -4526,6 +4715,44 @@ function createReport(keepPage) {
         options: baseOpts({ scales: { x: { grid: { display: false }, ticks: { maxRotation: 40 } }, y: { grid: { color: t.grid }, ticks: { callback: value => fmtNum(value, currency(domainValueColumn)) } } } })
     });
     reportCharts.c2 = charts.reportChart2;
+
+    const figure1Values = trendGroups.map(item => item.value);
+    const figure1Highest = figure1Values.length ? Math.max(...figure1Values) : null;
+    const figure1Lowest = figure1Values.length ? Math.min(...figure1Values) : null;
+    const figure1Total = figure1Values.length ? figure1Values.reduce((sum, value) => sum + value, 0) : null;
+    document.getElementById("reportFigure1").innerHTML = trendGroups.length
+        ? `<h4>Figure 1. Period Performance Trend</h4>
+            <p><strong>What it shows:</strong> ${esc(domainValueColumn || "Selected measure")} across ${esc(trendGranularity)} periods, in ${currency(domainValueColumn) ? "₹" : "the displayed unit"}.</p>
+            <p><strong>Key numbers:</strong> Highest ${esc(fmtNum(figure1Highest, currency(domainValueColumn)))}; lowest ${esc(fmtNum(figure1Lowest, currency(domainValueColumn)))}; total ${esc(fmtNum(figure1Total, currency(domainValueColumn)))}; change ${esc(changeText)}.</p>
+            <p><strong>Trend or pattern:</strong> ${esc(changeText || "Insufficient trend information")}.</p>
+            <p><strong>Reason:</strong> ${esc(domainFacts.length ? domainFacts.join(" ") : "Possible reason — not established by the uploaded data.")}</p>
+            <p><strong>Business impact:</strong> The period movement indicates the direction of the reported performance and should be reviewed against the same KPI definition.</p>
+            <p><strong>Recommended action:</strong> ${changeText.startsWith("decreased") ? "Investigate the latest-period decline using supporting operational or financial records." : "Continue monitoring this measure across comparable future periods."}</p>`
+        : `<h4>Figure 1. Period Performance Trend</h4>
+            <p><strong>What it shows:</strong> Data not available.</p>
+            <p><strong>Key numbers:</strong> Data not available.</p>
+            <p><strong>Trend or pattern:</strong> Data not available because no valid date and measure pair was identified.</p>
+            <p><strong>Reason:</strong> Data not available; provide a valid date column and numeric measure.</p>
+            <p><strong>Business impact:</strong> Time-based performance cannot be assessed.</p>
+            <p><strong>Recommended action:</strong> Provide a validated date field and numeric measure.</p>`;
+    const figure2Highest = top[0] || null;
+    const figure2Lowest = top.length ? top[top.length - 1] : null;
+    const figure2Total = top.reduce((sum, item) => sum + (item.value || 0), 0);
+    document.getElementById("reportFigure2").innerHTML = top.length
+        ? `<h4>Figure 2. Category or Group Comparison</h4>
+            <p><strong>What it shows:</strong> ${esc(domainValueColumn || "Record count")} by ${esc(domainCategory || "the selected dimension")}.</p>
+            <p><strong>Key numbers:</strong> Highest ${esc(figure2Highest.key)} (${esc(fmtNum(figure2Highest.value, currency(domainValueColumn)))}); lowest ${esc(figure2Lowest.key)} (${esc(fmtNum(figure2Lowest.value, currency(domainValueColumn)))}); displayed total ${esc(fmtNum(figure2Total, currency(domainValueColumn)))}.</p>
+            <p><strong>Trend or pattern:</strong> Comparative performance varies across the displayed groups.</p>
+            <p><strong>Reason:</strong> Possible reason — the uploaded data identifies the comparison but does not establish a cause.</p>
+            <p><strong>Business impact:</strong> The distribution shows which available groups contribute or underperform relative to peers.</p>
+            <p><strong>Recommended action:</strong> Review the highest and lowest groups with the relevant operational owner.</p>`
+        : `<h4>Figure 2. Category or Group Comparison</h4>
+            <p><strong>What it shows:</strong> Data not available.</p>
+            <p><strong>Key numbers:</strong> Data not available.</p>
+            <p><strong>Trend or pattern:</strong> Data not available because no suitable dimension and measure pair was identified.</p>
+            <p><strong>Reason:</strong> Data not available.</p>
+            <p><strong>Business impact:</strong> Group-level performance cannot be compared.</p>
+            <p><strong>Recommended action:</strong> Provide a categorical dimension and numeric measure.</p>`;
 }
 
 async function waitForDashboardBackground() {
@@ -4572,6 +4799,16 @@ async function exportDashboardPNG() {
     } catch (error) {
         alert(`PNG export error: ${error.message || error}`);
     }
+}
+
+function printCurrentReport() {
+    if (!rawData.length) { alert("Please upload a dataset or load a dashboard first."); return; }
+    if (document.getElementById("reportPage").style.display !== "block") createReport();
+    document.body.classList.add("printing-report");
+    window.setTimeout(() => {
+        window.print();
+        window.setTimeout(() => document.body.classList.remove("printing-report"), 1000);
+    }, 300);
 }
 
 function blobAsDataUrl(blob) {
@@ -4647,15 +4884,15 @@ async function buildPDFArtifact(target) {
         const generated = document.getElementById("reportGeneratedDate").innerText;
         let cursorY = headerY;
         const drawPageHeader = () => {
-            pdf.setFillColor(T().bg);
+            pdf.setFillColor(248, 250, 252);
             pdf.rect(0, 0, pageWidth, pageHeight, "F");
-            pdf.setTextColor(T().text);
+            pdf.setTextColor(23, 54, 93);
             pdf.setFont("helvetica", "bold");
             pdf.setFontSize(13);
             pdf.text(`${selectedDashboard} · Analytical Report`, margin, 11);
             pdf.setFont("helvetica", "normal");
             pdf.setFontSize(8);
-            pdf.setTextColor(T().muted);
+            pdf.setTextColor(100, 116, 139);
             pdf.text(generated, margin, 17);
             pdf.setDrawColor(T().border);
             pdf.line(margin, 20, pageWidth - margin, 20);
@@ -4666,7 +4903,7 @@ async function buildPDFArtifact(target) {
             drawPageHeader();
         };
         drawPageHeader();
-        const blocks = [...elem.querySelectorAll(".report-card, .report-section, .dz-card")];
+        const blocks = [...elem.querySelectorAll(".report-cover, .report-toc, .report-card, .report-section, .report-chart-wrap")];
         for (const block of blocks) {
             const canvas = await html2canvas(block, { scale:1.6, useCORS:true, backgroundColor:T().card });
             const scale = contentWidth / canvas.width;
@@ -4692,6 +4929,78 @@ async function buildPDFArtifact(target) {
                 if (offset < canvas.height) nextPage();
                 else cursorY = headerY + sliceHeight + 5;
             }
+        }
+
+        const dashboardCanvases = [...document.querySelectorAll("#dashCanvas canvas")].filter(canvas => {
+            const chartInstance = typeof Chart !== "undefined" && typeof Chart.getChart === "function"
+                ? Chart.getChart(canvas)
+                : charts[canvas.id];
+            return !!chartInstance && canvas.width > 0 && canvas.height > 0;
+        });
+        const chartValues = chart => {
+            const values = [];
+            (chart?.data?.datasets || []).forEach(dataset => {
+                (dataset.data || []).forEach(point => {
+                    const value = typeof point === "object" && point !== null
+                        ? Number(point.y ?? point.x)
+                        : Number(point);
+                    if (Number.isFinite(value)) values.push(value);
+                });
+            });
+            return values;
+        };
+        for (let index = 0; index < dashboardCanvases.length; index++) {
+            const sourceCanvas = dashboardCanvases[index];
+            const chart = typeof Chart !== "undefined" && typeof Chart.getChart === "function"
+                ? Chart.getChart(sourceCanvas)
+                : charts[sourceCanvas.id];
+            const card = sourceCanvas.closest(".dz-card");
+            const titleElement = card?.querySelector(".dz-card-t") || document.getElementById(`cct_${sourceCanvas.id.replace("cc_", "")}`);
+            const title = titleElement?.textContent?.trim()
+                || chart?.config?.options?.plugins?.title?.text
+                || chart?.config?.data?.datasets?.[0]?.label
+                || `Dashboard Visualization ${index + 1}`;
+            const values = chartValues(chart);
+            const highest = values.length ? Math.max(...values) : null;
+            const lowest = values.length ? Math.min(...values) : null;
+            const average = values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+            const total = values.length ? values.reduce((sum, value) => sum + value, 0) : null;
+            const numericText = values.length
+                ? `Highest ${fmtNum(highest, isCurrencyName(chart?.config?.data?.datasets?.[0]?.label || ""))}; lowest ${fmtNum(lowest, isCurrencyName(chart?.config?.data?.datasets?.[0]?.label || ""))}; average ${fmtNum(average, isCurrencyName(chart?.config?.data?.datasets?.[0]?.label || ""))}; total ${fmtNum(total, isCurrencyName(chart?.config?.data?.datasets?.[0]?.label || ""))}.`
+                : "Numerical summary not available from this visualization.";
+
+            nextPage();
+            const figureNumber = index + 3;
+            pdf.setFont("helvetica", "bold");
+            pdf.setFontSize(13);
+            pdf.setTextColor("#17365d");
+            pdf.text(`Figure ${figureNumber}. ${title}`, margin, headerY);
+
+            const chartWidth = contentWidth;
+            const chartHeight = Math.min(112, chartWidth * sourceCanvas.height / sourceCanvas.width);
+            pdf.addImage(sourceCanvas.toDataURL("image/png"), "PNG", margin, headerY + 5, chartWidth, chartHeight);
+
+            let textY = headerY + chartHeight + 12;
+            pdf.setFont("helvetica", "normal");
+            pdf.setFontSize(8);
+            pdf.setTextColor("#334155");
+            const explanationLines = [
+                `What it shows: ${title}; current filtered dashboard period and displayed unit.`,
+                `Key numbers: ${numericText}`,
+                "Trend or pattern: Observed from the latest dashboard chart data; unsupported direction or seasonality is not inferred.",
+                "Reason: Data-supported finding only. A possible operational reason is not established by this visualization.",
+                "Business impact: Indicates the current performance distribution and should be reviewed against management targets.",
+                "Recommended action: Review this visualization with the responsible department and monitor it using the same filters."
+            ];
+            explanationLines.forEach(line => {
+                const wrapped = pdf.splitTextToSize(line, contentWidth);
+                if (textY + wrapped.length * 4.2 > footerY) {
+                    nextPage();
+                    textY = headerY;
+                }
+                pdf.text(wrapped, margin, textY);
+                textY += wrapped.length * 4.2 + 2;
+            });
         }
         for (let page = 1; page <= pdf.getNumberOfPages(); page++) {
             pdf.setPage(page);
@@ -4737,6 +5046,12 @@ async function generatePDF(target) {
         return;
     }
     try {
+        const reportButton = document.getElementById("reportDownloadButtonTop");
+        if (target === "report" && reportButton) {
+            reportButton.disabled = true;
+            reportButton.classList.add("loading");
+            reportButton.textContent = "⏳ Generating Report...";
+        }
         if (!currentBillingDashboard?.dashboard_id) {
             await startDashboardPurchase();
             alert("Purchase is required before protected dashboard or report downloads.");
@@ -4766,6 +5081,13 @@ async function generatePDF(target) {
         await downloadExistingArtifact(target === "report" ? "report_pdf" : "dashboard_pdf");
     } catch (error) {
         alert("PDF download error: " + (error.message || error));
+    } finally {
+        const reportButton = document.getElementById("reportDownloadButtonTop");
+        if (reportButton) {
+            reportButton.disabled = false;
+            reportButton.classList.remove("loading");
+            reportButton.textContent = "⬇ Download Report";
+        }
     }
 }
 </script>
