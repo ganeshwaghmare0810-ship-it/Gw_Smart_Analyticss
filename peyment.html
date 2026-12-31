@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GW SMART ANALYTICS – Dashboard & Report Generator</title>
+<meta name="description" content="GW Smart Analytics turns data into smarter decisions with intelligent data visualization, interactive dashboards, and business insights.">
+<title>GW Smart Analytics | Intelligent Data Visualization &amp; Business Insights</title>
 
 <!-- Chart JS -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -249,6 +250,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .cc-actions { display:flex; gap:5px; }
 .cc-actions button { padding:4px 7px; font-size:10px; }
 .cc-export { background:#0284c7; color:#fff; }
+.cc-actions { flex-wrap:wrap; justify-content:flex-end; }
+.dz-card-h { align-items:flex-start; min-height:25px; }
+.dz-card-t { line-height:1.35; overflow-wrap:anywhere; text-align:left; }
+.dz-card select.dim { flex:0 0 auto; }
 .visual-table { width:100%; border-collapse:collapse; font-size:11px; }
 .visual-table th, .visual-table td { padding:6px; text-align:left; border-bottom:1px solid var(--tz-grid); }
 .visual-table th { color:var(--tz-muted); }
@@ -257,6 +262,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .cc-remove { background:#ff416c; color:#fff; padding:4px 10px; font-size:11px; }
 .cc-bar { display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px; }
 .cc-bar b { font-size:14px; }
+.custom-chart-notice { display:flex; align-items:center; gap:10px; margin:10px 0 0; padding:10px 12px; color:#166534; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:9px; font-size:13px; }
+.custom-chart-notice[hidden] { display:none; }
+.custom-chart-notice button { padding:5px 10px; color:#fff; background:#166534; font-size:12px; }
 @media (max-width:600px){ .fm-grid{grid-template-columns:1fr;} }
 .enterprise-brand-box { flex:1 1 360px; background:#10192c; border:1px solid #26334a; border-radius:14px; padding:14px 18px; }
 .enterprise-brand-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
@@ -288,6 +296,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
     body, #dashboardPage, .main-container, #dashCanvas { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     .dash-background-layer { display:block !important; }
     .dash-hero, .tool-row, .filter-panel, .action-toolbar { display:none !important; }
+    .cc-actions, .custom-chart-notice { display:none !important; }
     #dashCanvas, #reportContentArea { break-inside:avoid; }
     .printing-report .report-actions { display:none !important; }
     .printing-report .report-cover,
@@ -298,25 +307,23 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 }
 
 /* Premium board-report presentation */
-#reportPage { background:#f8fafc; color:#172033; }
-#reportPage .main-container { background:#f8fafc; }
-#reportPage .dash-hero { background:#f8fafc; color:#172033; border-bottom:1px solid #dbe2ea; }
-#reportPage .dash-hero-sub { color:#64748b; }
+#reportPage { background:var(--tz-bg); color:var(--tz-text); }
+#reportPage .main-container { background:var(--tz-bg); }
+#reportPage .dash-hero { background:var(--tz-nav); color:var(--tz-navtext); border-bottom:1px solid var(--tz-border); }
+#reportPage .dash-hero-sub { color:var(--tz-muted); }
 #reportPage .pdf-btn { background:#17365d; color:#fff; min-width:170px; }
 #reportPage .pdf-btn.loading { background:#315b86; cursor:wait; opacity:.85; }
 #reportContentArea {
-    --tz-bg:#ffffff; --tz-card:#ffffff; --tz-border:#dbe2ea; --tz-text:#172033;
-    --tz-muted:#64748b; --tz-accent:#1e3a5f; --tz-kpinum:#1e3a5f; --tz-grid:rgba(30,58,95,.12);
-    background:#ffffff!important; color:#172033!important; border:1px solid #dbe2ea!important;
+    background:var(--tz-bg)!important; color:var(--tz-text)!important; border:1px solid var(--tz-border)!important;
     font-family:Arial,sans-serif;
 }
 #reportContentArea .report-card,
 #reportContentArea .report-section,
 #reportContentArea .dz-card,
 #reportContentArea .report-toc,
-#reportContentArea .report-cover { background:#fff!important; color:#172033!important; border-color:#dbe2ea!important; }
-#reportContentArea .report-cover { min-height:0!important; padding:24px 32px!important; background:linear-gradient(145deg,#ffffff,#f1f5f9)!important; }
-#reportContentArea .report-cover h1 { font-size:28px!important; margin:12px 0 6px!important; color:#123b70!important; }
+#reportContentArea .report-cover { background:var(--tz-card)!important; color:var(--tz-text)!important; border-color:var(--tz-border)!important; }
+#reportContentArea .report-cover { min-height:0!important; padding:24px 32px!important; background:linear-gradient(145deg,var(--tz-card),var(--tz-bg))!important; }
+#reportContentArea .report-cover h1 { font-size:28px!important; margin:12px 0 6px!important; color:var(--tz-kpinum)!important; }
 #reportContentArea .report-toc { padding:12px 18px!important; }
 #reportContentArea .report-toc ol { columns:2; }
 #reportContentArea .report-card { padding:16px!important; }
@@ -324,13 +331,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #reportContentArea .report-cover-lead,
 #reportContentArea .report-highlight-label,
 #reportContentArea .report-metric-label,
-#reportContentArea .report-metric-source { color:#64748b!important; }
+#reportContentArea .report-metric-source { color:var(--tz-muted)!important; }
 #reportContentArea .report-highlight-value,
-#reportContentArea .report-metric-value { color:#1e3a5f!important; }
-.report-chart-explanation { background:#f8fafc; border:1px solid #dbe2ea; border-radius:8px; padding:10px 12px; margin-top:8px; font-size:11px; line-height:1.55; break-inside:avoid; }
-.report-chart-explanation h4 { color:#123b70; margin:0 0 6px; font-size:12px; }
-.report-chart-explanation p { margin:3px 0; color:#334155; }
-.report-chart-explanation strong { color:#172033; }
+#reportContentArea .report-metric-value { color:var(--tz-kpinum)!important; }
+.report-chart-explanation { background:var(--tz-card); border:1px solid var(--tz-border); border-radius:8px; padding:10px 12px; margin-top:8px; font-size:11px; line-height:1.55; break-inside:avoid; }
+.report-chart-explanation h4 { color:var(--tz-kpinum); margin:0 0 6px; font-size:12px; }
+.report-chart-explanation p { margin:3px 0; color:var(--tz-text); }
+.report-chart-explanation strong { color:var(--tz-text); }
 .report-chart-wrap { break-inside:avoid; page-break-inside:avoid; }
 
 .report-card { background: var(--tz-card); border: 1px solid var(--tz-border); border-radius: 14px; padding: 22px; margin-bottom: 14px; }
@@ -482,9 +489,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 <div id="homePage">
     <h1 class="main-title">
         <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
-        <span>GW SMART ANALYTICS</span>
+        <span>GW Smart Analytics</span>
     </h1>
-    <p class="subtitle">Select which type of dashboard you want to create</p>
+    <p class="subtitle">Turn Data Into Smarter Decisions</p>
+    <p style="max-width:720px;margin:-24px auto 30px;text-align:center;color:#9eaac2;font-size:14px;">Choose an intelligent dashboard, explore your data, and create clear business insights.</p>
 
     <div class="dashboard-grid">
         <div class="type-card" onclick="openDashboard('Business Dashboard')"><div class="type-icon">🏢</div><h2>Business Dashboard</h2><p>Sales, cost, profit, products and business performance.</p></div>
@@ -532,8 +540,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
         <div id="paymentStatus" class="payment-status" role="status" aria-live="polite">Save a dashboard and report to begin.</div>
         <div class="payment-actions">
             <button type="button" class="payment-primary" id="payNowButton" onclick="payForCurrentDashboard()">Pay Now · ₹99</button>
-            <button type="button" class="back-btn" id="downloadDashboardButton" onclick="downloadExistingArtifact('dashboard_pdf')" disabled>Download Dashboard</button>
-            <button type="button" class="back-btn" id="downloadReportButton" onclick="downloadExistingArtifact('report_pdf')" disabled>Download Report</button>
+            <button type="button" class="back-btn" id="downloadDashboardButton" onclick="downloadPaymentArtifact('dashboard')" disabled>Download Dashboard</button>
+            <button type="button" class="back-btn" id="downloadReportButton" onclick="downloadPaymentArtifact('report')" disabled>Download Report</button>
             <button type="button" class="back-btn" onclick="returnToCurrentDashboard()">Back to Dashboard</button>
         </div>
         <form class="payment-special" onsubmit="applySpecialAccess(event)">
@@ -750,9 +758,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                         <button type="button" class="action-secondary" onclick="saveDashboardConfig()">▣ Save Dashboard Layout</button>
                         <button type="button" class="action-warn" onclick="restoreAndRenderDashboard()">↺ Restore Dashboard Layout</button>
                         <button type="button" class="action-secondary" onclick="openChartModal()">＋ Add Custom Chart</button>
-                        <button type="button" class="action-warn" onclick="removeAllCustomCharts()">× Remove All Custom Charts</button>
+                        <button type="button" class="action-warn" id="removeAllCustomChartsButton" onclick="removeAllCustomCharts()" disabled>× Remove All Custom Charts</button>
                     </div>
                 </section>
+                <div class="custom-chart-notice" id="customChartNotice" role="status" aria-live="polite" hidden></div>
         </div>
     </div>
 </div>
@@ -1015,8 +1024,9 @@ let dateRange = { from:"", to:"" };
 let dimFor = {};
 let currentPage = "Main";
 let charts = {}, reportCharts = {};
-let currentTheme = "navy";
+let currentTheme = "light";
 let customCharts = [], ccSeq = 0;
+let pendingCustomChartRemoval = null, customChartNoticeTimer = null;
 let calculatedMeasures = [];
 let activeVisualType = "bar", editingChartId = null;
 let activeDashboardDraftId = null;
@@ -1075,7 +1085,7 @@ const BACKGROUND_PRESETS = {
     modernGeometric: { name:"Modern Geometric", theme:"midnightBlue", background:"linear-gradient(135deg,transparent 0 49.5%,rgba(56,189,248,.22) 50%,transparent 50.5%),linear-gradient(45deg,transparent 0 49.5%,rgba(99,102,241,.2) 50%,transparent 50.5%),linear-gradient(145deg,#071426,#10233f)", backgroundSize:"72px 72px,72px 72px,cover" },
     oceanBlue: { name:"Ocean Blue", theme:"oceanBlue", background:"radial-gradient(ellipse at 75% 15%,rgba(34,211,238,.36),transparent 34%),linear-gradient(145deg,#09243b,#10506a 58%,#071b2b)" }
 };
-function T() { return THEMES[currentTheme] || THEMES.navy; }
+function T() { return THEMES[currentTheme] || THEMES.light; }
 
 function brandingStorageKey() {
     const id = typeof dashboardThemeId === "function" ? dashboardThemeId() : "draft";
@@ -1561,8 +1571,8 @@ async function resetDashboardTheme() {
         await deleteDashboardBackgroundImage(id);
         localStorage.removeItem(dashboardThemeSettingsKey(id));
         activeBackgroundConfig = defaultDashboardTheme(id);
-        activeBackgroundConfig.selectedTheme = "navy";
-        currentTheme = "navy";
+        activeBackgroundConfig.selectedTheme = "light";
+        currentTheme = "light";
         applyThemeVars();
         buildThemePickers();
         applyDashboardBackground(activeBackgroundConfig);
@@ -1803,19 +1813,15 @@ function dataLabelValue(value, chartId, context) {
 function chartDataLabelOptions(chartId) {
     return {
         display(context) {
-            if (!dataLabelPreferences.show || dataLabelPreferences.charts[chartId] !== true) return false;
-            const activeChart = context.chart;
-            const round = ["pie", "doughnut", "polarArea"].includes(activeChart.config.type);
-            const line = activeChart.config.type === "line";
-            const count = context.dataset.data.length;
-            const maxPoints = round ? 8 : line ? 16 : 14;
-            if (count > maxPoints) return false;
-            if (activeChart.data.datasets.length * count > 28) return false;
-            return true;
+            return dataLabelPreferences.show && dataLabelPreferences.charts[chartId] === true;
         },
         formatter(value, context) { return dataLabelValue(value, chartId, context); },
         color:T().text,
-        font:{ size:9, weight:"bold" },
+        font(context) {
+            const count = Math.max(1, context.dataset.data.length);
+            const width = context.chart.width || 400;
+            return { size:Math.max(7, Math.min(10, Math.floor(width / (count * 3.5)))), weight:"bold" };
+        },
         anchor(context) {
             return ["pie", "doughnut", "polarArea"].includes(context.chart.config.type) ? "center" : "end";
         },
@@ -1824,8 +1830,8 @@ function chartDataLabelOptions(chartId) {
             return ["pie", "doughnut", "polarArea"].includes(type) ? "end" : type === "line" ? "top" : "end";
         },
         clamp:true,
-        clip:true,
-        textStrokeColor:"rgba(0,0,0,.65)",
+        clip:false,
+        textStrokeColor:T().bg,
         textStrokeWidth:2
     };
 }
@@ -1930,6 +1936,7 @@ async function refreshBillingAccess() {
     const data = await readPaymentApiJson(response);
     if (!response.ok || !data.success) throw new Error(data.message || "Could not check dashboard payment status.");
     currentBillingDashboard.report_id = data.report?.id || currentBillingDashboard.report_id;
+    currentBillingDashboard.receipt_number = data.receipt_number || currentBillingDashboard.receipt_number;
     document.getElementById("paymentTransactionId").textContent = data.transaction_id || "—";
     const allowed = data.allowed === true;
     const payButton = document.getElementById("payNowButton");
@@ -2020,7 +2027,9 @@ async function downloadExistingArtifact(artifactType) {
         try { message = (await readPaymentApiJson(response)).message || message; }
         catch (error) { message = error.message || message; }
         if (response.status === 402) await refreshBillingAccess();
-        throw new Error(message);
+        const downloadError = new Error(message);
+        downloadError.status = response.status;
+        throw downloadError;
     }
     const blob = await response.blob();
     const objectUrl = URL.createObjectURL(blob);
@@ -2033,6 +2042,83 @@ async function downloadExistingArtifact(artifactType) {
     setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 }
 
+async function downloadPaymentArtifact(target) {
+    const artifactType = target === "report" ? "report_pdf" : "dashboard_pdf";
+    const button = document.getElementById(target === "report" ? "downloadReportButton" : "downloadDashboardButton");
+    const originalText = button.textContent;
+    let accessDenied = false;
+    button.disabled = true;
+    button.textContent = `Preparing ${target === "report" ? "report" : "dashboard"}…`;
+    try {
+        if (!currentBillingDashboard?.dashboard_id) {
+            throw new Error("Save a dashboard and report before downloading.");
+        }
+
+        try {
+            await downloadExistingArtifact(artifactType);
+            billingStatus("Download started.", "success");
+            return;
+        } catch (error) {
+            if (error.status === 402) accessDenied = true;
+            if (!String(error.message || error).includes("Generate this file in the dashboard before downloading")) {
+                throw error;
+            }
+        }
+
+        try {
+            await requireDashboardExportAccess();
+        } catch (error) {
+            accessDenied = true;
+            throw error;
+        }
+        if (!rawData.length) {
+            const response = await fetch(
+                `${AUTH_API_BASE}/api/dashboard-payments/dashboards/${encodeURIComponent(currentBillingDashboard.dashboard_id)}`,
+                { cache:"no-store", credentials:"include" }
+            );
+            const data = await readPaymentApiJson(response);
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Could not load the saved dashboard data.");
+            }
+            if (data.preview_only) {
+                throw new Error("This PDF has not been generated yet, and full dashboard data is unavailable after interactive access expired.");
+            }
+            if (!Array.isArray(data.rows) || !data.rows.length) {
+                throw new Error("The saved dashboard does not contain data to generate this PDF.");
+            }
+            selectedDashboard = currentBillingDashboard.dashboard_name || data.dashboard_name || data.dashboard_type;
+            setDashboardTitle(selectedDashboard);
+            processDataset(data.rows, data.dataset_name || "Saved dashboard data", true, true);
+            await restoreDashboardTheme();
+        }
+
+        document.getElementById("paymentPage").style.display = "none";
+        document.getElementById("dashboardPage").style.display = "block";
+        document.getElementById("reportPage").style.display = "none";
+        if (target === "report") {
+            createReport();
+        } else {
+            renderAll();
+        }
+        await waitForRender();
+        const artifact = await buildPDFArtifact(target);
+        try {
+            await uploadGeneratedArtifact(artifactType, artifact.blob, artifact.fileName);
+            await downloadExistingArtifact(artifactType);
+            billingStatus("PDF generated and downloaded.", "success");
+        } catch (error) {
+            downloadBlobFile(artifact.blob, artifact.fileName);
+            billingStatus(`PDF downloaded in this browser, but the server copy could not be saved: ${error.message || error}`, "error");
+        }
+    } catch (error) {
+        billingStatus(error.message || "Could not download the PDF.", "error");
+    } finally {
+        showPaymentPage();
+        button.disabled = accessDenied;
+        button.textContent = originalText;
+    }
+}
+
 // Browser download helpers for generated PDFs and other artifacts.
 function downloadBlobFile(blob, fileName) {
     const objectUrl = URL.createObjectURL(blob);
@@ -2043,6 +2129,98 @@ function downloadBlobFile(blob, fileName) {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+}
+
+async function autoDownloadPaymentReceipt(receiptNumber) {
+    if (!receiptNumber) {
+        billingStatus("Payment was verified, but the receipt number was not returned.", "error");
+        return;
+    }
+    const storageKey = `gw_downloaded_receipt:${receiptNumber}`;
+    try {
+        if (sessionStorage.getItem(storageKey) === "1") return;
+    } catch (error) {}
+
+    try {
+        const response = await fetch(
+            `${AUTH_API_BASE}/api/dashboard-payments/receipts/${encodeURIComponent(receiptNumber)}`,
+            { cache:"no-store", credentials:"include" }
+        );
+        const data = await readPaymentApiJson(response);
+        if (!response.ok || !data.success || !data.receipt) {
+            throw new Error(data.message || "The payment receipt could not be loaded.");
+        }
+
+        const receipt = data.receipt;
+        if (!window.jspdf?.jsPDF) throw new Error("The PDF library did not load, so the receipt cannot be generated.");
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation:"portrait", unit:"mm", format:"a4" });
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+
+        pdf.setFillColor(18, 59, 112);
+        pdf.rect(0, 0, pageWidth, 43, "F");
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(19);
+        pdf.text("GW SMART ANALYTICS", 18, 18);
+        pdf.setFontSize(11);
+        pdf.text("PAYMENT RECEIPT", 18, 29);
+        pdf.setFontSize(9);
+        pdf.text("PAID", pageWidth - 18, 29, { align:"right" });
+
+        const issuedAt = receipt.issued_at ? new Date(receipt.issued_at) : null;
+        const issuedText = issuedAt && !Number.isNaN(issuedAt.getTime())
+            ? issuedAt.toLocaleString("en-IN")
+            : String(receipt.issued_at || "—");
+        const amount = Number(receipt.amount);
+        const amountText = Number.isFinite(amount)
+            ? `${receipt.currency || "INR"} ${amount.toFixed(2)}`
+            : `${receipt.currency || "INR"} ${receipt.amount || "—"}`;
+        const fields = [
+            ["Receipt Number", receipt.receipt_number],
+            ["Customer", receipt.customer_name],
+            ["Email", receipt.customer_email],
+            ["Dashboard", receipt.dashboard_name],
+            ["Dashboard ID", receipt.dashboard_id],
+            ["Order ID", receipt.order_id],
+            ["Transaction ID", receipt.transaction_id],
+            ["Amount Paid", amountText],
+            ["Payment Method", receipt.payment_method],
+            ["Payment Status", receipt.status],
+            ["Issued At", issuedText],
+            ["Access Valid Until", receipt.access_expires_at]
+        ].filter(([, value]) => value !== null && value !== undefined && String(value).trim());
+
+        let y = 55;
+        for (const [label, rawValue] of fields) {
+            const valueLines = pdf.splitTextToSize(String(rawValue), pageWidth - 92);
+            const rowHeight = Math.max(10, valueLines.length * 4.5 + 4);
+            if (y + rowHeight > pageHeight - 24) {
+                pdf.addPage();
+                y = 24;
+            }
+            pdf.setDrawColor(220, 228, 238);
+            pdf.line(18, y + rowHeight, pageWidth - 18, y + rowHeight);
+            pdf.setFont("helvetica", "normal");
+            pdf.setFontSize(9);
+            pdf.setTextColor(100, 116, 139);
+            pdf.text(label, 20, y + 6);
+            pdf.setFont("helvetica", "bold");
+            pdf.setTextColor(23, 32, 51);
+            pdf.text(valueLines, 76, y + 6);
+            y += rowHeight;
+        }
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(8);
+        pdf.setTextColor(100, 116, 139);
+        pdf.text("This is a computer-generated receipt for the payment recorded by GW Smart Analytics.", 18, pageHeight - 12);
+
+        downloadBlobFile(pdf.output("blob"), `${receipt.receipt_number || "payment"}_receipt.pdf`);
+        try { sessionStorage.setItem(storageKey, "1"); } catch (error) {}
+    } catch (error) {
+        billingStatus(`Payment verified, but receipt download failed: ${error.message || error}`, "error");
+    }
 }
 
 async function startDashboardPurchase() {
@@ -2138,6 +2316,9 @@ async function verifyDashboardPaymentOrder(orderId, attempts = 1) {
             if (data.verified && data.allowed) {
                 document.getElementById("paymentTransactionId").textContent = data.transaction_id || "—";
                 await refreshBillingAccess();
+                if (data.access_type === "PAID" || data.payment_status === "SUCCESS") {
+                    await autoDownloadPaymentReceipt(data.receipt_number || currentBillingDashboard.receipt_number);
+                }
                 return true;
             }
             if (data.payment_status && data.payment_status !== "PENDING" && data.payment_status !== "ACTIVE") {
@@ -2260,6 +2441,33 @@ function fmtNum(n, cur) {
     return (cur ? "₹" : "") + s;
 }
 const fmtM = n => fmtNum(n, agg !== "count" && agg !== "distinct" && isCurrencyName(measure));
+function fullChartNumber(value, currency) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return "–";
+    const formatted = number.toLocaleString("en-IN", { maximumFractionDigits:6 });
+    return currency ? `₹${formatted}` : formatted;
+}
+function wrapChartLabel(value, maxChars = 15) {
+    const text = String(value ?? "");
+    if (text.length <= maxChars) return text;
+    const lines = [];
+    let line = "";
+    text.split(/\s+/).forEach(word => {
+        while (word.length > maxChars) {
+            if (line) { lines.push(line); line = ""; }
+            lines.push(word.slice(0, maxChars));
+            word = word.slice(maxChars);
+        }
+        if (line && `${line} ${word}`.length > maxChars) {
+            lines.push(line);
+            line = word;
+        } else {
+            line = line ? `${line} ${word}` : word;
+        }
+    });
+    if (line) lines.push(line);
+    return lines;
+}
 
 /* NAVIGATION */
 function setDashboardTitle(title) {
@@ -3371,7 +3579,13 @@ function mk(id, cfg) {
     cfg.options.plugins.datalabels = chartDataLabelOptions(id);
     charts[id] = new Chart(el.getContext("2d"), cfg);
 }
-const baseOpts = (extra = {}) => Object.assign({ responsive: true, maintainAspectRatio: false, animation: { duration: 350 }, plugins: { legend: { display: false } } }, extra);
+const baseOpts = (extra = {}) => Object.assign({
+    responsive:true,
+    maintainAspectRatio:false,
+    animation:{ duration:350 },
+    layout:{ padding:{ top:14, right:14, bottom:8, left:8 } },
+    plugins:{ legend:{ display:false } }
+}, extra);
 if (window.Chart && window.ChartDataLabels) {
     Chart.register(ChartDataLabels);
     Chart.defaults.plugins.datalabels.display = false;
@@ -3381,6 +3595,7 @@ function pointer(e, els) { if (e.native && e.native.target) e.native.target.styl
 function barChart(canvasId, titleId, col, horizontal, limit) {
     const g = groupBy(filteredData, col).slice(0, limit);
     const pal = T().palette, sel = filters[col];
+    const currency = agg !== "count" && agg !== "distinct" && isCurrencyName(measure);
     document.getElementById(titleId).innerText = `${aggName()} by ${col}`;
     mk(canvasId, {
         type: "bar",
@@ -3389,8 +3604,15 @@ function barChart(canvasId, titleId, col, horizontal, limit) {
             indexAxis: horizontal ? "y" : "x",
             onHover: pointer,
             onClick: (e, els) => { if (els.length) setFilter(col, g[els[0].index].key); },
-            plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmtM(c.parsed[horizontal ? "x" : "y"])}  ·  ${g[c.dataIndex].count} rows` } } },
-            scales: { x: { grid: { display: !horizontal ? false : true, color: T().grid }, ticks: { callback: function (v) { return horizontal ? fmtNum(v) : this.getLabelForValue(v); }, maxRotation: 40 } }, y: { grid: { color: T().grid }, ticks: { callback: function (v) { return horizontal ? this.getLabelForValue(v) : fmtNum(v); } } } }
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fullChartNumber(c.parsed[horizontal ? "x" : "y"], currency)} · ${g[c.dataIndex].count.toLocaleString()} rows` } } },
+            scales: {
+                x:horizontal
+                    ? { grid:{ color:T().grid }, ticks:{ color:T().muted, callback:value=>fmtNum(value,currency), padding:6 } }
+                    : { grid:{ display:false }, ticks:{ color:T().muted, autoSkip:false, maxRotation:45, minRotation:0, padding:6, font:{size:9}, callback:function(value){ return wrapChartLabel(this.getLabelForValue(value)); } } },
+                y:horizontal
+                    ? { grid:{ color:T().grid }, ticks:{ color:T().muted, autoSkip:false, padding:6, font:{size:9}, callback:function(value){ return wrapChartLabel(this.getLabelForValue(value)); } } }
+                    : { grid:{ color:T().grid }, ticks:{ color:T().muted, callback:value=>fmtNum(value,currency), padding:6 } }
+            }
         })
     });
 }
@@ -3399,6 +3621,7 @@ function trendChart(canvasId, titleId) {
     const b = bucketRows(filteredData);
     const labels = b.list.map(x => fmtKey(x[0])), values = b.list.map(x => aggregate(x[1]));
     const t = T(), sel = filters.__period;
+    const currency = agg !== "count" && agg !== "distinct" && isCurrencyName(measure);
     document.getElementById(titleId).innerText = `${aggName()} over ${b.gran === "seq" ? "row sequence" : (b.gran === "day" ? "days" : "months")}`;
     mk(canvasId, {
         type: "line",
@@ -3406,8 +3629,11 @@ function trendChart(canvasId, titleId) {
         options: baseOpts({
             onHover: pointer,
             onClick: (e, els) => { if (els.length && b.gran !== "seq") setFilter("__period", b.list[els[0].index][0]); },
-            plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => " " + fmtM(c.parsed.y) } } },
-            scales: { x: { grid: { display: false }, ticks: { maxRotation: 45, autoSkip: true } }, y: { grid: { color: t.grid }, ticks: { callback: v => fmtNum(v) } } }
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fullChartNumber(c.parsed.y,currency)}` } } },
+            scales: {
+                x:{ grid:{display:false}, ticks:{color:t.muted,maxRotation:50,minRotation:0,autoSkip:true,padding:6,font:{size:9},callback:function(value){return wrapChartLabel(this.getLabelForValue(value),12);}} },
+                y:{ grid:{color:t.grid}, ticks:{color:t.muted,callback:value=>fmtNum(value,currency),padding:6} }
+            }
         })
     });
     return b;
@@ -3424,7 +3650,7 @@ function donutChart(canvasId, titleId, col) {
         options: baseOpts({
             cutout: "58%", onHover: pointer,
             onClick: (e, els) => { if (els.length) { const k = items[els[0].index].key; if (k !== "Others") setFilter(col, k); } },
-            plugins: { legend: { display: true, position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } }, tooltip: { callbacks: { label: c => ` ${c.label}: ${fmtM(c.parsed)}` } } }
+            plugins: { legend: { display: true, position: "bottom", labels: { color:T().text, boxWidth:10, padding:12, font:{size:10} } }, tooltip: { callbacks: { label: c => ` ${c.label}: ${fullChartNumber(c.parsed,agg !== "count" && agg !== "distinct" && isCurrencyName(measure))}` } } }
         })
     });
 }
@@ -3961,8 +4187,80 @@ function dropCustomChart(event,targetId) {
     saveDashboardConfig();
     renderAll();
 }
-function removeCustomChart(id) { customCharts = customCharts.filter(c => c.id !== id); delete dataLabelPreferences.charts[`cc_${id}`]; saveDataLabelPreferences(); saveDashboardConfig(); renderAll(); }
-function removeAllCustomCharts() { if (customCharts.length && confirm("Remove all custom charts?")) { customCharts.forEach(chart => delete dataLabelPreferences.charts[`cc_${chart.id}`]); customCharts = []; saveDataLabelPreferences(); saveDashboardConfig(); renderAll(); } }
+function showCustomChartNotice(message, allowUndo) {
+    const notice = document.getElementById("customChartNotice");
+    if (!notice) return;
+    notice.replaceChildren(document.createTextNode(message));
+    if (allowUndo) {
+        const undo = document.createElement("button");
+        undo.type = "button";
+        undo.textContent = "Undo";
+        undo.addEventListener("click", undoCustomChartRemoval, { once:true });
+        notice.appendChild(undo);
+    }
+    notice.hidden = false;
+    window.clearTimeout(customChartNoticeTimer);
+    customChartNoticeTimer = window.setTimeout(() => {
+        notice.hidden = true;
+        pendingCustomChartRemoval = null;
+    }, 8000);
+}
+function undoCustomChartRemoval() {
+    const removed = pendingCustomChartRemoval;
+    if (!removed || customCharts.some(chart => chart.id === removed.chart.id)) return;
+    window.clearTimeout(customChartNoticeTimer);
+    customCharts.splice(Math.min(removed.index, customCharts.length), 0, removed.chart);
+    const removeAllButton = document.getElementById("removeAllCustomChartsButton");
+    if (removeAllButton) removeAllButton.disabled = false;
+    if (removed.hadLabelPreference) dataLabelPreferences.charts[`cc_${removed.chart.id}`] = removed.labelPreference;
+    saveDataLabelPreferences();
+    saveDashboardConfig();
+    pendingCustomChartRemoval = null;
+    renderAll();
+    showCustomChartNotice("Custom chart restored.", false);
+}
+function removeCustomChart(id) {
+    const index = customCharts.findIndex(chart => chart.id === id);
+    if (index < 0) return;
+    const chart = customCharts[index];
+    const title = chart.title || VISUAL_TYPES.find(type => type.id === chart.type)?.name || "Custom chart";
+    if (!confirm(`Remove "${title}" from this dashboard?`)) return;
+
+    window.clearTimeout(customChartNoticeTimer);
+    const preferenceKey = `cc_${id}`;
+    pendingCustomChartRemoval = {
+        chart,
+        index,
+        hadLabelPreference:Object.prototype.hasOwnProperty.call(dataLabelPreferences.charts, preferenceKey),
+        labelPreference:dataLabelPreferences.charts[preferenceKey]
+    };
+    customCharts.splice(index, 1);
+    const removeAllButton = document.getElementById("removeAllCustomChartsButton");
+    if (removeAllButton) removeAllButton.disabled = customCharts.length === 0;
+    delete dataLabelPreferences.charts[preferenceKey];
+    if (charts[preferenceKey]) { charts[preferenceKey].destroy(); delete charts[preferenceKey]; }
+    saveDataLabelPreferences();
+    saveDashboardConfig();
+    renderAll();
+    showCustomChartNotice(`"${title}" was removed.`, true);
+}
+function removeAllCustomCharts() {
+    if (!customCharts.length || !confirm("Remove all custom charts?")) return;
+    window.clearTimeout(customChartNoticeTimer);
+    pendingCustomChartRemoval = null;
+    customCharts.forEach(chart => {
+        delete dataLabelPreferences.charts[`cc_${chart.id}`];
+        if (charts[`cc_${chart.id}`]) charts[`cc_${chart.id}`].destroy();
+        delete charts[`cc_${chart.id}`];
+    });
+    customCharts = [];
+    const removeAllButton = document.getElementById("removeAllCustomChartsButton");
+    if (removeAllButton) removeAllButton.disabled = true;
+    saveDataLabelPreferences();
+    saveDashboardConfig();
+    renderAll();
+    showCustomChartNotice("All custom charts were removed.", false);
+}
 
 function ccCalc(rows, num, fn) {
     if (fn === "count") return rows.length;
@@ -4066,11 +4364,13 @@ function makeVisualGroups(c) {
 function renderCustomCharts() {
     const box = document.getElementById("customCharts");
     if (!box) return;
+    const removeAllButton = document.getElementById("removeAllCustomChartsButton");
+    if (removeAllButton) removeAllButton.disabled = customCharts.length === 0;
     const sig = customCharts.map(c => c.id).join(",");
     if (box.dataset.sig !== sig) {
         Object.keys(charts).filter(k => k.startsWith("cc_")).forEach(k => { charts[k].destroy(); delete charts[k]; });
         box.innerHTML = customCharts.length
-            ? customCharts.map(c => `<div class="dz-card ${c.layout === "tall" ? "tall" : ""}" id="cc_card_${c.id}" draggable="true" ondragstart="dragCustomChart(event,${c.id})" ondragover="event.preventDefault()" ondrop="dropCustomChart(event,${c.id})"><div class="dz-card-h"><div style="min-width:0;flex:1"><div class="dz-card-t" id="cct_${c.id}"></div><div class="cc-subtitle" id="cc_sub_${c.id}"></div></div><div class="cc-actions"><button type="button" class="back-btn" onclick="editCustomChart(${c.id})">Edit</button><button type="button" class="reset-btn" onclick="duplicateCustomChart(${c.id})">Duplicate</button><button type="button" class="cc-export" onclick="exportCustomChart(${c.id})">PNG</button><button type="button" class="cc-remove" onclick="removeCustomChart(${c.id})">Delete</button></div></div><div class="dz-cv" id="cc_body_${c.id}"><canvas id="cc_${c.id}"></canvas></div></div>`).join("")
+            ? customCharts.map(c => `<div class="dz-card ${c.layout === "tall" ? "tall" : ""}" id="cc_card_${c.id}" draggable="true" ondragstart="dragCustomChart(event,${c.id})" ondragover="event.preventDefault()" ondrop="dropCustomChart(event,${c.id})"><div class="dz-card-h"><div style="min-width:0;flex:1"><div class="dz-card-t" id="cct_${c.id}"></div><div class="cc-subtitle" id="cc_sub_${c.id}"></div></div><div class="cc-actions" data-dashboard-control="true" data-html2canvas-ignore="true"><button type="button" class="back-btn" onclick="editCustomChart(${c.id})" aria-label="Edit custom chart">Edit</button><button type="button" class="reset-btn" onclick="duplicateCustomChart(${c.id})" aria-label="Duplicate custom chart">Duplicate</button><button type="button" class="cc-export" onclick="exportCustomChart(${c.id})" aria-label="Export custom chart as PNG">PNG</button><button type="button" class="cc-remove" onclick="removeCustomChart(${c.id})" aria-label="Remove custom chart">Remove</button></div></div><div class="dz-cv" id="cc_body_${c.id}"><canvas id="cc_${c.id}"></canvas></div></div>`).join("")
             : `<div class="dz-empty" style="grid-column:1/-1">No custom charts yet. Click "Add chart" to create one.</div>`;
         box.dataset.sig = sig;
     }
@@ -4119,9 +4419,37 @@ function visualChartOptions(c, round) {
     const horizontal = ["hbar","stackedBar","percentStackedBar"].includes(c.type);
     const percent = ["percentStacked","percentStackedBar"].includes(c.type);
     const stackedBars = ["stacked","percentStacked","stackedBar","percentStackedBar","comboStacked"].includes(c.type);
+    const categoryTicks = {
+        color:T().muted,
+        autoSkip:false,
+        maxRotation:0,
+        padding:6,
+        font:{family:c.fontFamily||"Arial",size:Math.max(8,Math.min(10,c.fontSize||11))},
+        callback:function(value){return wrapChartLabel(this.getLabelForValue(value),14);}
+    };
+    const valueTicks = {
+        color:T().muted,
+        padding:6,
+        font:{family:c.fontFamily||"Arial",size:Math.max(8,Math.min(10,c.fontSize||11))},
+        callback:value=>formatVisualNumber(value,c)
+    };
     const scales = round ? {} : {
-        x:{stacked:stackedBars,min:percent&&horizontal?0:undefined,max:percent&&horizontal?100:undefined,grid:{display:c.gridLines!==false&&horizontal,color:T().grid},title:{display:!!(c.xTitle||c.cat),text:c.xTitle||c.cat,color:T().muted},ticks:{color:T().muted,maxRotation:40,callback:value=>formatVisualNumber(value,c)}},
-        y:{stacked:stackedBars,min:percent&&!horizontal?0:undefined,max:percent&&!horizontal?100:undefined,grid:{display:c.gridLines!==false,color:T().grid},title:{display:!!(c.yTitle||c.num),text:c.yTitle||c.num,color:T().muted},ticks:{color:T().muted,callback:value=>formatVisualNumber(value,c)}}
+        x:{
+            stacked:stackedBars,
+            min:percent&&horizontal?0:undefined,
+            max:percent&&horizontal?100:undefined,
+            grid:{display:c.gridLines!==false&&horizontal,color:T().grid},
+            title:{display:!!(c.xTitle||c.cat||horizontal),text:c.xTitle||(horizontal?c.num||"Value":c.cat),color:T().muted},
+            ticks:horizontal?valueTicks:categoryTicks
+        },
+        y:{
+            stacked:stackedBars,
+            min:percent&&!horizontal?0:undefined,
+            max:percent&&!horizontal?100:undefined,
+            grid:{display:c.gridLines!==false&&!horizontal,color:T().grid},
+            title:{display:!!(c.yTitle||c.num||horizontal),text:c.yTitle||(horizontal?c.cat:c.num||"Value"),color:T().muted},
+            ticks:horizontal?categoryTicks:valueTicks
+        }
     };
     if (c.type.startsWith("combo")) scales.y1 = {
         position:"right", grid:{display:false}, title:{display:true,text:c.secondary,color:T().muted},
@@ -4140,7 +4468,12 @@ function visualChartOptions(c, round) {
         onClick: (event, elements) => { if (elements.length && c.cat && !["scatter","bubble"].includes(c.type)) setFilter(c.cat, makeVisualGroups(c)[elements[0].index].key); },
         plugins: {
             legend: { display:c.legend !== "none" && (round || !!c.series), position:c.legend === "none" ? "bottom" : (c.legend || "bottom"), labels:{color:T().text,boxWidth:10,font:{family:c.fontFamily||"Arial",size:c.fontSize||10}} },
-            tooltip: { enabled:c.tooltips !== false, callbacks:{label:item=>` ${item.dataset.label ? `${item.dataset.label}: ` : ""}${formatVisualNumber(c.type === "hbar" || ["stackedBar","percentStackedBar"].includes(c.type) ? item.parsed.x : item.parsed.y,c)}`} },
+            tooltip: { enabled:c.tooltips !== false, callbacks:{label(item){
+                const horizontalValue = c.type === "hbar" || ["stackedBar","percentStackedBar"].includes(c.type);
+                const value = round ? (item.parsed?.y ?? item.parsed?.x ?? item.parsed) : item.parsed[horizontalValue ? "x" : "y"];
+                const name = item.label || item.dataset.label || "";
+                return ` ${name}: ${formatVisualNumber(value,c)}`;
+            }} },
         },
         scales
     });
@@ -4788,7 +5121,10 @@ async function exportDashboardPNG() {
         await waitForDashboardBackground();
         await waitForRender();
         const canvas = await html2canvas(document.getElementById("dashCanvas"), {
-            scale:2, useCORS:true, backgroundColor:T().bg
+            scale:2,
+            useCORS:true,
+            backgroundColor:T().bg,
+            ignoreElements:element=>element.hasAttribute("data-dashboard-control")
         });
         const blob = await new Promise((resolve, reject) => {
             canvas.toBlob(result => result ? resolve(result) : reject(new Error("Could not encode the dashboard image.")), "image/png");
@@ -4830,6 +5166,7 @@ async function exportHTMLReport() {
         const original = document.getElementById("reportContentArea");
         const clone = original.cloneNode(true);
         clone.querySelectorAll(".dash-background-layer").forEach(layer => layer.remove());
+        clone.querySelectorAll("[data-dashboard-control], .cc-actions").forEach(control => control.remove());
         const sourceCanvases = [...original.querySelectorAll("canvas")];
         const clonedCanvases = [...clone.querySelectorAll("canvas")];
         sourceCanvases.forEach((canvas, index) => {
@@ -4860,6 +5197,7 @@ async function exportHTMLReport() {
             .report-highlight,.report-metric{padding:10px;border:1px solid ${T().border};border-radius:9px;background:rgba(0,0,0,.14)}
             .report-highlight-value,.report-metric-value{font-size:16px;font-weight:bold;color:${T().kpi}}
             .dz-cv{height:310px}.dz-cv img{width:100%;height:100%;object-fit:contain}
+            .cc-actions,[data-dashboard-control]{display:none!important}
             @media(max-width:700px){body{padding:8px}.report-section-grid,.dz-grid2{grid-template-columns:1fr}}
         </style></head><body><div class="export-background"></div><div class="export-overlay"></div><main><h1>${esc(selectedDashboard)} — Report</h1>${clone.innerHTML}</main></body></html>`;
         const blob = new Blob([reportHtml], { type:"text/html;charset=utf-8" });
@@ -5020,7 +5358,8 @@ async function buildPDFArtifact(target) {
         useCORS:true,
         backgroundColor:T().bg,
         ignoreElements: element => element.id === "dashboardNoData" ||
-            element.classList.contains("theme-edit-banner"),
+            element.classList.contains("theme-edit-banner") ||
+            element.hasAttribute("data-dashboard-control"),
         onclone: clonedDocument => {
             const nav = clonedDocument.getElementById("dzNav");
             if (nav) nav.style.visibility = "hidden";
@@ -5077,8 +5416,15 @@ async function generatePDF(target) {
             await waitForRender();
         }
         const artifact = await buildPDFArtifact(target);
-        await uploadGeneratedArtifact(target === "report" ? "report_pdf" : "dashboard_pdf", artifact.blob, artifact.fileName);
-        await downloadExistingArtifact(target === "report" ? "report_pdf" : "dashboard_pdf");
+        const artifactType = target === "report" ? "report_pdf" : "dashboard_pdf";
+        try {
+            await uploadGeneratedArtifact(artifactType, artifact.blob, artifact.fileName);
+            await downloadExistingArtifact(artifactType);
+        } catch (downloadError) {
+            // The browser can still save the freshly generated PDF if the server download
+            // route or proxy is temporarily unavailable.
+            downloadBlobFile(artifact.blob, artifact.fileName);
+        }
     } catch (error) {
         alert("PDF download error: " + (error.message || error));
     } finally {
