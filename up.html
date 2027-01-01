@@ -1262,15 +1262,16 @@ main.dashboard.rd,body.white-theme main.dashboard.rd{background:linear-gradient(
         <div class="upload-icon">📊</div>
         <h1>Create Your Analytics Dashboard</h1>
         <p>
-            Upload CSV, XLS, or XLSX datasets up to 4 GB (4096 MB). Large files upload in
-            resumable chunks; large dashboard previews are bounded to protect browser memory.
+            Upload CSV, XLS, XLSX, JSON, XML, TXT, TSV, Parquet, Feather, Avro, ORC, H5/HDF5,
+            DB/SQLite, SQL, SAV, DTA, RDS/RData, MAT, GeoJSON, SHP, ZIP, NPY, NPZ, or ARFF
+            datasets up to 4 GB (4096 MB). Large files upload in resumable chunks.
         </p>
 
         <input
             type="file"
             id="fileInput"
             class="file-input"
-            accept=".csv,.xlsx,.xls"
+            accept=".csv,.xlsx,.xls,.json,.xml,.txt,.tsv,.parquet,.feather,.avro,.orc,.h5,.hdf5,.db,.sqlite,.sqlite3,.sql,.sav,.dta,.rds,.rdata,.mat,.geojson,.shp,.zip,.npy,.npz,.arff"
         >
 
         <label for="fileInput" class="upload-button">
@@ -1563,6 +1564,7 @@ const AUTH_API_BASE = window.location.port === "8501" ? "http://127.0.0.1:5000" 
 const MAX_DATASET_BYTES = 4096 * 1024 * 1024;
 const UPLOAD_CHUNK_BYTES = 8 * 1024 * 1024;
 const MAX_LOCAL_PREVIEW_BYTES = 50 * 1024 * 1024;
+const DATASET_EXTENSIONS = ["csv", "xlsx", "xls", "json", "xml", "txt", "tsv", "parquet", "feather", "avro", "orc", "h5", "hdf5", "db", "sqlite", "sqlite3", "sql", "sav", "dta", "rds", "rdata", "mat", "geojson", "shp", "zip", "npy", "npz", "arff"];
 let activeDatasetUpload = null;
 let retryDatasetFile = null;
 
@@ -1815,8 +1817,8 @@ async function handleSelectedDataset(file){
         (activeDatasetUpload.completed || activeDatasetUpload.cancelled)){
         activeDatasetUpload = null;
     }
-    if(!["csv", "xls", "xlsx"].includes(extension)){
-        fileLabel.textContent = "Unsupported format. Choose a CSV, XLS, or XLSX file.";
+    if(!DATASET_EXTENSIONS.includes(extension)){
+        fileLabel.textContent = "Unsupported format. Choose a supported dataset file.";
         return;
     }
     if(file.size <= 0){
@@ -1839,7 +1841,7 @@ async function handleSelectedDataset(file){
     document.getElementById("uploadProgressStatus").textContent = "Starting resumable upload...";
     try{
         const upload = await uploadDatasetInChunks(file);
-        if(file.size > MAX_LOCAL_PREVIEW_BYTES){
+        if(file.size > MAX_LOCAL_PREVIEW_BYTES || !["csv", "xls", "xlsx"].includes(extension)){
             await loadStoredPreview(upload, file);
         }else{
             data = await readSmallDataset(file, extension);
