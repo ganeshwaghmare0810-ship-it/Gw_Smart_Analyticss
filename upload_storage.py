@@ -1,6 +1,7 @@
 """Private, validated dataset upload storage shared by the Flask entry points."""
 
 import csv
+import gzip
 import hashlib
 from io import BytesIO, StringIO
 import json
@@ -26,7 +27,13 @@ import database
 ALLOWED_EXTENSIONS = {
     "csv", "tsv", "txt", "xlsx", "xls", "xml", "json", "jsonl", "ndjson",
     "parquet", "db", "sqlite", "sqlite3", "sql", "npy", "npz", "arff",
-    "zip", "tar", "gz", "7z", "pdf", "docx", "pptx", "jpg", "jpeg", "png", "gif",
+    "feather", "avro", "orc", "h5", "hdf5", "sav", "dta", "rds", "rdata",
+    "mat", "geojson", "shp",
+    "zip", "tar", "gz", "bz2", "7z", "arrow", "yaml", "yml", "log", "dat",
+    "bin", "pt", "pth", "tfrecord", "tfrecords", "parquet.gzip", "csv.gz",
+    "xlsb", "ods", "numbers", "md", "html", "netcdf", "nc", "grib", "fits",
+    "las", "laz", "gpx", "kml", "parquet.snappy", "sas7bdat",
+    "pdf", "docx", "pptx", "jpg", "jpeg", "png", "gif",
 }
 ALLOWED_MIME_TYPES = {
     "csv": {"text/csv", "text/plain", "application/vnd.ms-excel", "application/octet-stream"},
@@ -58,8 +65,38 @@ ALLOWED_MIME_TYPES = {
     "png": {"image/png", "application/octet-stream"},
     "gif": {"image/gif", "application/octet-stream"},
 }
+for _extension in {
+    "feather", "avro", "orc", "h5", "hdf5", "sav", "dta", "rds", "rdata",
+    "mat", "geojson", "shp", "bz2", "arrow", "yaml", "yml", "log", "dat",
+    "bin", "pt", "pth", "tfrecord", "tfrecords", "parquet.gzip", "csv.gz",
+    "xlsb", "ods", "numbers", "md", "html", "netcdf", "nc", "grib", "fits",
+    "las", "laz", "gpx", "kml", "parquet.snappy", "sas7bdat",
+}:
+    _detected_mime = mimetypes.guess_type(f"dataset.{_extension}")[0]
+    ALLOWED_MIME_TYPES[_extension] = {
+        "application/octet-stream",
+        *([_detected_mime] if _detected_mime else []),
+    }
+ALLOWED_MIME_TYPES["arrow"].update({"application/vnd.apache.arrow.file", "application/vnd.apache.arrow.stream"})
+ALLOWED_MIME_TYPES["yaml"].update({"application/yaml", "text/yaml"})
+ALLOWED_MIME_TYPES["yml"].update({"application/yaml", "text/yaml"})
+ALLOWED_MIME_TYPES["md"].add("text/markdown")
+ALLOWED_MIME_TYPES["html"].add("text/html")
+ALLOWED_MIME_TYPES["numbers"].add("application/vnd.apple.numbers")
+ALLOWED_MIME_TYPES["netcdf"].update({"application/x-netcdf", "application/netcdf"})
+ALLOWED_MIME_TYPES["nc"].update({"application/x-netcdf", "application/netcdf"})
+ALLOWED_MIME_TYPES["gpx"].add("application/gpx+xml")
+ALLOWED_MIME_TYPES["kml"].add("application/vnd.google-earth.kml+xml")
 
-CHUNK_DATA_EXTENSIONS = {"csv", "xls", "xlsx"}
+CHUNK_DATA_EXTENSIONS = {
+    "csv", "xlsx", "xls", "json", "xml", "txt", "tsv", "parquet", "feather",
+    "avro", "orc", "h5", "hdf5", "db", "sqlite", "sqlite3", "sql", "sav", "dta",
+    "rds", "rdata", "mat", "geojson", "shp", "zip", "npy", "npz", "arff",
+    "gz", "bz2", "7z", "arrow", "jsonl", "ndjson", "yaml", "yml", "log", "dat",
+    "bin", "pt", "pth", "tfrecord", "tfrecords", "parquet.gzip", "csv.gz",
+    "xlsb", "ods", "numbers", "md", "html", "netcdf", "nc", "grib", "fits",
+    "las", "laz", "gpx", "kml", "parquet.snappy", "sas7bdat",
+}
 MAX_UPLOAD_BYTES = 4096 * 1024 * 1024
 MAX_IN_MEMORY_PARSE_BYTES = 64 * 1024 * 1024
 MAX_DATASET_PREVIEW_ROWS = 10000
@@ -90,11 +127,18 @@ def _read_text(path: Path) -> str:
 _TABULAR_EXTENSIONS = {
     "csv", "tsv", "txt", "xlsx", "xls", "xml", "json", "jsonl", "ndjson",
     "parquet", "db", "sqlite", "sqlite3", "sql", "npy", "npz", "arff",
+    "feather", "avro", "orc", "h5", "hdf5", "sav", "dta", "rds", "rdata",
+    "mat", "geojson", "shp", "zip", "arrow", "csv.gz", "parquet.gzip",
+    "parquet.snappy", "xlsb", "ods", "sas7bdat",
 }
 
 
 def _extension(filename: str) -> str:
-    return Path(str(filename)).suffix.lower().lstrip(".")
+    name = Path(str(filename)).name.lower()
+    for extension in ("parquet.gzip", "parquet.snappy", "csv.gz"):
+        if name.endswith(f".{extension}"):
+            return extension
+    return Path(name).suffix.lower().lstrip(".")
 
 
 def _sql_connection(raw: bytes) -> sqlite3.Connection:
@@ -205,6 +249,19 @@ def read_dataset(filename: str, raw: bytes, selection: Optional[str] = None):
         if extension in {"pkl", "pickle"}:
             raise ValueError("Pickle files are not accepted because loading them can execute arbitrary code. Export as CSV or Parquet.")
         raise ValueError(f"Unsupported data format: .{extension or '(no extension)'}")
+    if extension in {"csv.gz", "parquet.gzip"}:
+        try:
+            with gzip.GzipFile(fileobj=BytesIO(raw)) as compressed:
+                raw = compressed.read(MAX_IN_MEMORY_PARSE_BYTES + 1)
+        except OSError as error:
+            raise ValueError("The uploaded GZIP dataset is invalid.") from error
+        if len(raw) > MAX_IN_MEMORY_PARSE_BYTES:
+            raise ValueError("The decompressed dataset is too large for safe in-process preview.")
+        extension = "csv" if extension == "csv.gz" else "parquet"
+    elif extension == "parquet.snappy":
+        extension = "parquet"
+    elif extension == "arrow":
+        extension = "feather"
     bio = BytesIO(raw)
     if extension in {"csv", "tsv", "txt"}:
         if extension == "csv":
@@ -221,11 +278,14 @@ def read_dataset(filename: str, raw: bytes, selection: Optional[str] = None):
         except csv.Error:
             delimiter = ","
         return pd.read_csv(bio, sep=delimiter)
-    if extension in {"xlsx", "xls"}:
+    if extension in {"xlsx", "xls", "xlsb", "ods"}:
         try:
-            return pd.read_excel(bio)
+            engine = {"xlsb": "pyxlsb", "ods": "odf"}.get(extension)
+            return pd.read_excel(bio, engine=engine)
         except ImportError as error:
-            package = "xlrd" if extension == "xls" else "openpyxl"
+            package = {
+                "xls": "xlrd", "xlsx": "openpyxl", "xlsb": "pyxlsb", "ods": "odfpy",
+            }[extension]
             raise ValueError(f"Install `{package}` to read .{extension} files.") from error
     if extension == "json":
         value = json.loads(raw.decode("utf-8-sig"))
@@ -251,6 +311,8 @@ def read_dataset(filename: str, raw: bytes, selection: Optional[str] = None):
             return pd.read_parquet(bio)
         except ImportError as error:
             raise ValueError("Install `pyarrow` (or `fastparquet`) to read Parquet files.") from error
+    if extension == "sas7bdat":
+        return pd.read_sas(bio, format="sas7bdat")
     if extension in {"db", "sqlite", "sqlite3", "sql"}:
         connection = _sqlite_connection(extension, raw)
         try:
@@ -298,6 +360,105 @@ def read_dataset(filename: str, raw: bytes, selection: Optional[str] = None):
             return frame
         except ImportError as error:
             raise ValueError("Install `scipy` to read ARFF files.") from error
+    if extension in {"feather", "orc"}:
+        try:
+            reader = pd.read_feather if extension == "feather" else pd.read_orc
+            return reader(bio)
+        except ImportError as error:
+            raise ValueError(f"Install `pyarrow` to read .{extension} files.") from error
+    if extension in {"sav", "dta"}:
+        try:
+            reader = pd.read_spss if extension == "sav" else pd.read_stata
+            return reader(bio)
+        except ImportError as error:
+            raise ValueError(f"Install `pyreadstat` to read .{extension} files.") from error
+    if extension in {"rds", "rdata"}:
+        try:
+            import pyreadr
+        except ImportError as error:
+            raise ValueError(f"Install `pyreadr` to read .{extension} files.") from error
+        objects = pyreadr.read_r(bio)
+        if not objects:
+            raise ValueError("The R data file contains no readable objects.")
+        if selection not in objects:
+            if len(objects) != 1:
+                raise ValueError("Select an object to load: " + ", ".join(objects))
+            selection = next(iter(objects))
+        return objects[selection]
+    if extension == "mat":
+        try:
+            from scipy.io import loadmat
+        except ImportError as error:
+            raise ValueError("Install `scipy` to read MAT files.") from error
+        objects = {
+            name: value for name, value in loadmat(bio).items()
+            if not name.startswith("__") and isinstance(value, np.ndarray)
+        }
+        if not objects:
+            raise ValueError("The MAT file contains no readable arrays.")
+        if selection not in objects:
+            if len(objects) != 1:
+                raise ValueError("Select an array to load: " + ", ".join(objects))
+            selection = next(iter(objects))
+        return _array_frame(objects[selection], selection)
+    if extension in {"h5", "hdf5"}:
+        try:
+            import h5py
+        except ImportError as error:
+            raise ValueError("Install `h5py` to read HDF5 files.") from error
+        try:
+            with h5py.File(bio, "r") as archive:
+                datasets = {}
+                archive.visititems(
+                    lambda name, value: datasets.__setitem__(name, value[()])
+                    if isinstance(value, h5py.Dataset) else None
+                )
+        except OSError as error:
+            raise ValueError("Could not read the HDF5 file.") from error
+        if not datasets:
+            raise ValueError("The HDF5 file contains no readable datasets.")
+        if selection not in datasets:
+            if len(datasets) != 1:
+                raise ValueError("Select a dataset to load: " + ", ".join(datasets))
+            selection = next(iter(datasets))
+        return _array_frame(np.asarray(datasets[selection]), selection)
+    if extension == "geojson":
+        value = json.loads(raw.decode("utf-8-sig"))
+        features = value.get("features") if isinstance(value, dict) else None
+        if not isinstance(features, list):
+            raise ValueError("GeoJSON must contain a FeatureCollection.")
+        rows = []
+        for feature in features:
+            properties = feature.get("properties") or {}
+            geometry = feature.get("geometry")
+            rows.append({
+                **properties,
+                "geometry_type": geometry.get("type") if isinstance(geometry, dict) else None,
+                "coordinates": json.dumps(geometry.get("coordinates")) if isinstance(geometry, dict) else None,
+            })
+        return pd.DataFrame(rows)
+    if extension == "shp":
+        try:
+            import geopandas as gpd
+        except ImportError as error:
+            raise ValueError("Install `geopandas` to read SHP files.") from error
+        try:
+            return gpd.read_file(bio)
+        except Exception as error:
+            raise ValueError(
+                "Could not read the SHP file. Upload it with its companion files or as a ZIP archive."
+            ) from error
+    if extension == "avro":
+        try:
+            from fastavro import reader as avro_reader
+        except ImportError as error:
+            raise ValueError("Install `fastavro` to read Avro files.") from error
+        try:
+            return pd.DataFrame(list(avro_reader(bio)))
+        except Exception as error:
+            raise ValueError(f"Could not read the Avro dataset: {error}") from error
+    if extension == "zip":
+        raise ValueError("ZIP files are stored as archives and cannot be previewed as tabular data.")
     raise ValueError(f"Unsupported data format: .{extension}")
 
 
@@ -504,7 +665,7 @@ def preview_dataset(upload_id: int, user_id: int, max_rows: int = MAX_DATASET_PR
         raise ValueError("The stored dataset is unavailable.")
     extension = _extension(upload["original_name"])
     if extension not in CHUNK_DATA_EXTENSIONS:
-        raise ValueError("Preview is supported for CSV, XLS, and XLSX datasets.")
+        raise ValueError("Preview is not supported for this file type.")
 
     column_count = max(1, int(upload["column_count"] or 1))
     rows_to_read = max(
@@ -545,7 +706,7 @@ def preview_dataset(upload_id: int, user_id: int, max_rows: int = MAX_DATASET_PR
                 for index, value in enumerate(values[0])
             ]
             frame = pd.DataFrame(values[1:], columns=columns)
-        else:
+        elif extension == "xls":
             if path.stat().st_size > MAX_XLS_PROCESSING_BYTES:
                 raise ValueError(
                     "This XLS file is stored, but is too large for safe in-process preview. "
@@ -566,6 +727,15 @@ def preview_dataset(upload_id: int, user_id: int, max_rows: int = MAX_DATASET_PR
             finally:
                 workbook.release_resources()
             frame = pd.DataFrame(values, columns=columns)
+        else:
+            if path.stat().st_size > MAX_IN_MEMORY_PARSE_BYTES:
+                raise ValueError(
+                    f"This {extension.upper()} file is stored, but is too large for safe in-process preview."
+                )
+            raw = path.read_bytes()
+            options = dataset_options(path.name, raw)
+            frame = read_dataset(path.name, raw, options[0] if options else None)
+            frame = frame.head(rows_to_read)
     except StopIteration as error:
         raise ValueError("The dataset contains a header but no data rows.") from error
     except OSError as error:
@@ -692,7 +862,7 @@ def init_chunk_upload(user_id: int, original_name: str, total_size: int, chunk_s
     safe_name = secure_filename(basename)
     extension = _extension(safe_name)
     if not safe_name or extension not in CHUNK_DATA_EXTENSIONS:
-        raise ValueError("Only CSV, XLS, and XLSX datasets are supported.")
+        raise ValueError("This dataset file type is not supported.")
     max_size = get_max_upload_bytes()
     if total_size <= 0:
         raise ValueError("The uploaded file is empty.")
@@ -1136,7 +1306,7 @@ def save_dataset_upload(file: Any, user_id: int) -> Dict[str, Any]:
     safe_name = secure_filename(basename)
     if not safe_name or "." not in safe_name:
         raise ValueError("Please choose a valid file name.")
-    extension = safe_name.rsplit(".", 1)[1].lower()
+    extension = _extension(safe_name)
     if extension not in ALLOWED_EXTENSIONS:
         raise ValueError("This file type is not supported.")
     supplied_mime = str(getattr(file, "mimetype", "") or "").lower()
