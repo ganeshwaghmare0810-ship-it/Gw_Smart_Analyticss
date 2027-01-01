@@ -588,8 +588,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
                     placeholder="Example: Create a monthly sales dashboard, show revenue trend, top 10 products, category-wise sales and profit KPIs..."
                     style="width:100%;margin-top:6px;padding:10px;background:#0b1325;color:#fff;border:1px solid #2c466d;border-radius:8px;resize:vertical;font-size:12px;"></textarea>
                 <div style="font-size:11px;color:#8ea2c8;margin-top:5px;">Leave this blank to use the selected dashboard's default layout.</div>
-                <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" onchange="handleFile(event)">
-                <div style="font-size:11px;color:#8ea2c8;margin-top:5px;">Supported: CSV, XLS, XLSX · Server maximum: 4 GB (4096 MB). Browser fallback: CSV/XLSX up to 50 MB when the upload server is unreachable.</div>
+                <input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.json,.xml,.txt,.tsv,.parquet,.feather,.avro,.orc,.h5,.hdf5,.db,.sqlite,.sqlite3,.sql,.sav,.dta,.rds,.rdata,.mat,.geojson,.shp,.zip,.npy,.npz,.arff,.gz,.bz2,.7z,.arrow,.jsonl,.ndjson,.yaml,.yml,.log,.dat,.bin,.pt,.pth,.tfrecord,.tfrecords,.parquet.gzip,.csv.gz,.xlsb,.ods,.numbers,.md,.html,.netcdf,.nc,.grib,.fits,.las,.laz,.gpx,.kml,.parquet.snappy,.sas7bdat" onchange="handleFile(event)">
+                <div style="font-size:11px;color:#8ea2c8;margin-top:5px;">Supports CSV, Excel, JSON, XML, Parquet/Arrow, compressed datasets, scientific, GIS, text, and archive formats (including PT/PTH uploads, which are stored but never loaded as executable models) · Server maximum: 4 GB (4096 MB). Browser fallback: CSV/XLS/XLSX up to 50 MB when the upload server is unreachable.</div>
                 <div class="upload-status" id="uploadStatus">No file uploaded yet</div>
                 <div class="upload-progress-panel" id="uploadProgressPanel" style="display:none;">
                     <div id="uploadFileDetail"></div>
@@ -2560,6 +2560,8 @@ function showPage(p) {
 const MAX_DATASET_BYTES = 4096 * 1024 * 1024;
 const UPLOAD_CHUNK_BYTES = 8 * 1024 * 1024;
 const MAX_LOCAL_PREVIEW_BYTES = 50 * 1024 * 1024;
+const DATASET_EXTENSIONS = ["csv", "xlsx", "xls", "json", "xml", "txt", "tsv", "parquet", "feather", "avro", "orc", "h5", "hdf5", "db", "sqlite", "sqlite3", "sql", "sav", "dta", "rds", "rdata", "mat", "geojson", "shp", "zip", "npy", "npz", "arff", "gz", "bz2", "7z", "arrow", "jsonl", "ndjson", "yaml", "yml", "log", "dat", "bin", "pt", "pth", "tfrecord", "tfrecords", "parquet.gzip", "csv.gz", "xlsb", "ods", "numbers", "md", "html", "netcdf", "nc", "grib", "fits", "las", "laz", "gpx", "kml", "parquet.snappy", "sas7bdat"];
+const DATASET_PREVIEW_EXTENSIONS = ["csv", "xlsx", "xls", "json", "xml", "txt", "tsv", "parquet", "feather", "avro", "orc", "h5", "hdf5", "db", "sqlite", "sqlite3", "sql", "sav", "dta", "rds", "rdata", "mat", "geojson", "shp", "npy", "npz", "arff", "jsonl", "ndjson", "arrow", "parquet.gzip", "csv.gz", "parquet.snappy", "xlsb", "ods", "sas7bdat"];
 let activeDatasetUpload = null;
 let retryDatasetFile = null;
 
@@ -2571,6 +2573,12 @@ function formatUploadBytes(value) {
 
 function uploadStorageKey(file) {
     return `gw-upload:${file.name}:${file.size}:${file.lastModified}`;
+}
+
+function getDatasetExtension(filename) {
+    const name = filename.toLowerCase();
+    const compound = [".parquet.gzip", ".parquet.snappy", ".csv.gz"].find(suffix => name.endsWith(suffix));
+    return compound ? compound.slice(1) : name.split(".").pop();
 }
 
 function setUploadProgress(file, uploaded, speed, message) {
@@ -2794,15 +2802,15 @@ async function loadStoredPreview(upload, file) {
 
 async function handleSelectedDataset(file) {
     const status = document.getElementById("uploadStatus");
-    const extension = file.name.split(".").pop().toLowerCase();
+    const extension = getDatasetExtension(file.name);
     if (activeDatasetUpload && activeDatasetUpload.file !== file &&
         (activeDatasetUpload.completed || activeDatasetUpload.cancelled)) {
         activeDatasetUpload = null;
     }
     status.className = "upload-status";
-    if (!["csv", "xls", "xlsx"].includes(extension)) {
+    if (!DATASET_EXTENSIONS.includes(extension)) {
         status.className = "upload-status error";
-        status.textContent = "Unsupported format. Choose CSV, XLS, or XLSX.";
+        status.textContent = "Unsupported format. Choose a supported dataset file.";
         return;
     }
     if (file.size <= 0) {
@@ -2826,21 +2834,27 @@ async function handleSelectedDataset(file) {
     progressState.textContent = `Preparing ${file.name} (${formatUploadBytes(file.size)})...`;
     try {
         const upload = await uploadDatasetInChunks(file);
-        if (file.size > MAX_LOCAL_PREVIEW_BYTES) {
+        if (!DATASET_PREVIEW_EXTENSIONS.includes(extension)) {
+            status.className = "upload-status success";
+            status.textContent = `Upload complete · ${file.name} stored. Dashboard preview is unavailable for this file type.`;
+            progressState.textContent = "Upload complete. The file is stored; dashboard preview is unavailable for this file type.";
+        } else if (file.size > MAX_LOCAL_PREVIEW_BYTES || !["csv", "xls", "xlsx"].includes(extension)) {
             await loadStoredPreview(upload, file);
+            progressState.textContent = "Upload and dashboard preparation succeeded.";
         } else {
             const rows = await readSmallDataset(file, extension);
             if (!rows.length) throw new Error("The selected dataset contains no records.");
             processDataset(rows, file.name);
             status.className = "upload-status success";
             status.textContent = `Upload complete · ${rows.length.toLocaleString()} rows loaded from ${file.name}`;
+            progressState.textContent = "Upload and dashboard preparation succeeded.";
         }
-        progressState.textContent = "Upload and dashboard preparation succeeded.";
         document.getElementById("retryUploadButton").style.display = "none";
     } catch (error) {
         const cancelled = activeDatasetUpload && activeDatasetUpload.cancelled;
         const serverUnreachable = /failed to fetch|networkerror|network interruption|load failed|err[_ -]?(connection|network|internet)|http\s*0/i.test(error.message || "");
-        if (!cancelled && serverUnreachable && file.size <= MAX_LOCAL_PREVIEW_BYTES) {
+        if (!cancelled && serverUnreachable && file.size <= MAX_LOCAL_PREVIEW_BYTES &&
+            ["csv", "xls", "xlsx"].includes(extension)) {
             try {
                 progressState.textContent = "Upload server is unreachable. Reading the file directly in your browser...";
                 const rows = await readSmallDataset(file, extension);
