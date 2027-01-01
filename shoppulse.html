@@ -1239,6 +1239,16 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   .chart-card, .table-panel { padding: 15px; }
   .form-row { grid-template-columns: 1fr; }
 }
+
+/* Payment modal */
+.pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px;}
+.pay-grid>div{background:var(--bg-card);border:1px solid var(--border-color);border-radius:10px;padding:10px 12px;min-width:0;}
+.pay-grid span{display:block;font-size:11px;text-transform:uppercase;font-weight:700;color:var(--text-dim);}
+.pay-grid strong{display:block;font-size:13px;color:var(--text-main);overflow-wrap:anywhere;}
+.pay-status{border:1px solid var(--border-color);border-radius:10px;padding:11px 13px;margin-bottom:14px;font-size:13px;color:var(--text-main);background:var(--bg-card);}
+.pay-status.success{border-color:#16a34a;color:#15803d;}
+.pay-status.error{border-color:#dc2626;color:#b91c1c;}
+#paymentModal .btn:disabled{opacity:.45;cursor:not-allowed;}
 </style>
 </head>
 <body>
@@ -1268,7 +1278,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 <nav class="navbar">
   <div class="nav-brand" onclick="switchMainTab('landing')">
     <div class="brand-logo-wrap">
-      <img src="logo.png" alt="ShopPulse" onerror="this.src='clean_high_resolution_modern_ui_style_icon_brand.png'">
+      <img src="logo.png" alt="ShopPulse" onerror="this.onerror=null;this.src='clean_high_resolution_modern_ui_style_icon_brand.png'">
   </div>
     <div>
       <div class="brand-name">ShopPulse</div>
@@ -1935,7 +1945,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
         <div style="display:flex;gap:10px;">
           <button class="btn btn-primary" onclick="generateAndDownloadPDF()">📄 Download PDF Report</button>
           <button class="btn btn-success" onclick="exportDataToExcel()">📊 Export Excel (.xlsx)</button>
-          <button class="btn btn-secondary" onclick="window.print()">🖨️ Print Report</button>
+          <button class="btn btn-secondary" onclick="printShopReport()">🖨️ Print Report</button>
         </div>
       </div>
 
@@ -2244,7 +2254,9 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
      ========================================================================== -->
 <div class="ai-drawer">
   <div class="gw-chat-badge" onclick="toggleAiDrawer()" title="Open GW Assistant" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAiDrawer();}" style="width:56px;height:56px;cursor:pointer;border-radius:50%;overflow:hidden;box-shadow:0 10px 25px rgba(40,100,220,.30);">
-    <img src="http://127.0.0.1:5000/clean_high_resolution_modern_ui_style_icon_brand.png"
+    <img src="/clean_high_resolution_modern_ui_style_icon_brand.png"
+         data-fallback="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 56 56%27%3E%3Crect width=%2756%27 height=%2756%27 fill=%27%232864dc%27/%3E%3Crect x=%2714%27 y=%2718%27 width=%2728%27 height=%2722%27 rx=%277%27 fill=%27white%27/%3E%3Ccircle cx=%2722%27 cy=%2729%27 r=%273%27 fill=%27%232864dc%27/%3E%3Ccircle cx=%2734%27 cy=%2729%27 r=%273%27 fill=%27%232864dc%27/%3E%3Crect x=%2727%27 y=%2710%27 width=%272%27 height=%279%27 fill=%27white%27/%3E%3Ccircle cx=%2728%27 cy=%2710%27 r=%273%27 fill=%27white%27/%3E%3C/svg%3E"
+         onerror="this.onerror=function(){this.onerror=null;this.src=this.dataset.fallback;};this.src='/logo.png';"
          alt="GW Assistant"
          style="width:56px;height:56px;object-fit:cover;border-radius:50%;display:block;">
   </div>
@@ -2636,54 +2648,36 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   </div>
 </div>
 
-<!-- PAYMENT & CASHFREE CHECKOUT MODAL -->
+<!-- PAYMENT & CASHFREE CHECKOUT MODAL (per dashboard) -->
 <div class="modal-overlay" id="paymentModal">
-  <div class="modal-window" style="max-width:580px;text-align:left;width:95%;">
+  <div class="modal-window" style="max-width:600px;width:95%;max-height:92vh;overflow-y:auto;text-align:left;">
     <button class="modal-close-btn" onclick="closeModal('paymentModal')">&times;</button>
-    <div style="text-align:center;margin-bottom:14px;">
-      <h2 style="font-size:22px;margin-bottom:4px;">💳 Unlock Dashboard Download</h2>
-      <p style="font-size:13px;color:var(--text-muted);margin:0;">
-        Secure one-time payment via Cashfree Payment Link. Each unique dashboard requires its own purchase; paid dashboards can be re-downloaded anytime.
-      </p>
+    <h2 style="font-size:22px;margin-bottom:4px;">💳 Secure Dashboard Payment</h2>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">One ₹99 payment unlocks this dashboard and its report downloads for 30 days.</p>
+
+    <div class="pay-grid">
+      <div><span>Dashboard Name</span><strong id="paymentDashboardName">—</strong></div>
+      <div><span>Dashboard ID</span><strong id="paymentDashboardId">—</strong></div>
+      <div><span>Report Name</span><strong id="paymentReportName">—</strong></div>
+      <div><span>Report ID</span><strong id="paymentReportId">—</strong></div>
+      <div><span>Payment Amount</span><strong>₹99.00 INR</strong></div>
+      <div><span>Transaction ID</span><strong id="paymentTransactionId">—</strong></div>
     </div>
 
-    <div style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px;padding:16px;margin-bottom:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-        <div>
-          <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:700;">Selected Dashboard</div>
-          <div id="cfModalDashboardName" style="font-size:16px;font-weight:800;color:var(--text-main);margin-top:2px;">ShopPulse Dashboard</div>
-          <div id="cfModalDashboardId" style="font-size:11px;color:var(--text-muted);font-family:monospace;">ID: —</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;font-weight:700;">Amount</div>
-          <div id="cfModalAmount" style="font-size:28px;font-weight:900;color:var(--primary);line-height:1.1;">₹99.00 <span style="font-size:13px;font-weight:600;color:var(--text-muted);">INR</span></div>
-        </div>
-      </div>
-      <div id="cfModalPaymentRef" style="font-size:12px;color:var(--text-muted);margin-top:10px;display:none;">
-        Payment Reference: <b id="cfModalPaymentRefVal" style="font-family:monospace;color:var(--text-main);"></b>
-      </div>
+    <div id="paymentStatus" class="pay-status" role="status" aria-live="polite"></div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+      <button type="button" class="btn btn-primary" id="payNowButton" onclick="payForCurrentDashboard()" disabled>Pay Now · ₹99</button>
+      <button type="button" class="btn btn-success" id="downloadDashboardButton" onclick="downloadPaidArtifact('dashboard')" disabled>Download Dashboard</button>
+      <button type="button" class="btn btn-success" id="downloadReportButton" onclick="downloadPaidArtifact('report')" disabled>Download Report</button>
+      <button type="button" class="btn btn-secondary" onclick="closeModal('paymentModal')">Back</button>
     </div>
 
-    <!-- Payment Status Banner (Pending / Success / Failed / Partial / Unlocked) -->
-    <div id="cfPaymentStatusBanner" style="display:none;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.45;"></div>
-
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
-      <button class="btn btn-primary" id="cfPayNowBtn" onclick="startCashfreeDashboardPayment()">💳 Pay Now · ₹99 INR</button>
-      <button class="btn btn-secondary" id="cfVerifyBtn" onclick="verifyCurrentCashfreePayment()" style="display:none;">🔄 Verify Payment</button>
-      <button class="btn btn-success" id="cfDownloadNowBtn" onclick="triggerUnlockedDashboardDownload()" style="display:none;">⬇️ Download Unlocked Dashboard</button>
-      <button class="btn btn-outline" id="cfViewReceiptBtn" onclick="openCurrentVerifiedReceipt()" style="display:none;">🧾 View Receipt</button>
-    </div>
-
-    <!-- Payment History & References -->
-    <div style="border-top:1px solid var(--border-color);padding-top:12px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-size:13px;font-weight:700;color:var(--text-main);">📜 Payment History &amp; References</span>
-        <button class="btn btn-outline btn-sm" onclick="loadCashfreePaymentHistory()">Refresh</button>
-      </div>
-      <div id="cfPaymentHistoryList" style="max-height:170px;overflow-y:auto;font-size:12px;color:var(--text-muted);border:1px solid var(--border-color);border-radius:10px;padding:8px;background:var(--bg-card);">
-        Loading payment history...
-      </div>
-    </div>
+    <form onsubmit="applySpecialAccess(event)" style="display:flex;gap:10px;flex-wrap:wrap;">
+      <input class="text-input" id="specialAccessCode" type="password" autocomplete="off" placeholder="Special Access Code" aria-label="Special Access Code" style="flex:1;min-width:200px;">
+      <button type="submit" class="btn btn-outline" id="applySpecialCodeButton">Apply Code</button>
+    </form>
+    <p style="font-size:11px;color:var(--text-muted);margin-top:12px;">Payments are verified by the GW server with Cashfree. Do not refresh or close the page while checkout is opening.</p>
   </div>
 </div>
 
@@ -4295,21 +4289,14 @@ function renderReportsSheet() {
 }
 
 async function generateAndDownloadPDF() {
-  if (!(await requirePaidSubscription())) return;
+  if (!(await requirePaidSubscription("manager"))) return;
   showToast("Generating high-resolution PDF report...");
-  const element = document.getElementById("printableReportSheet");
-  if (!element) return;
-
   try {
-    const canvas = await html2canvas(element, { scale: 2, useCORS: true });
-    const imgData = canvas.toDataURL("image/png");
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF("p", "mm", "a4");
-    const imgWidth = 190;
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-    pdf.addImage(imgData, "PNG", 10, 10, imgWidth, imgHeight);
-    pdf.save(`${STATE.shop.name.replace(/\s+/g, '_')}_Business_Report.pdf`);
+    await saveElementAsPdf(
+      document.getElementById("printableReportSheet"),
+      `${STATE.shop.name}_Business_Report`,
+      () => { switchMainTab("manager"); switchManagerSubTab("reports"); }
+    );
     showToast("✅ PDF Report downloaded successfully!");
   } catch (err) {
     showToast("Error generating PDF: " + err.message, "error");
@@ -4910,410 +4897,177 @@ function populateCategoryDropdowns() {
 
 /* ==========================================================================
    PAYMENT & CASHFREE GATEWAY (PER-DASHBOARD)
+   Access is always decided by the server. The browser only remembers IDs.
    ========================================================================== */
-const CASHFREE_UI_STATE = {
-  amountInr: 99,
-  currency: "INR",
-  configured: true,
-  activeDashboardId: "",
-  activeDashboardName: "",
-  activeLinkId: "",
-  activeTarget: "pdf",
-  unlocked: false,
-  receipt: null,
-};
+const BILLING = { record: null, target: "pdf", pending: {} };
 
 function _cfApiBase() {
-  if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-    return "";
-  }
-  return "http://127.0.0.1:5001";
+  if (window.location.protocol === "http:" || window.location.protocol === "https:") return "";
+  return "http://127.0.0.1:5000";
 }
 
 function _getDashboardMeta(target = "pdf") {
   if (target === "manager") {
-    const shopId = STATE.shop?.id || 1;
-    const shopName = STATE.shop?.name || "ShopPulse";
     return {
-      dashboardId: `shoppulse_manager_${shopId}`,
-      dashboardName: `${shopName} — Manager Report`,
-      target: "manager",
+      key: `shoppulse_manager_${STATE.shop?.id || 1}`,
+      dashboardName: `${STATE.shop?.name || "ShopPulse"} — Manager Dashboard`,
+      reportName: `${STATE.shop?.name || "ShopPulse"} — Manager Report`,
+      rows: STATE.sales || [],
     };
   }
   const suiteId = Number(STATE.activePdfDashboardId || 1);
-  const suiteDef = typeof PDF_DASHBOARDS !== "undefined" ? PDF_DASHBOARDS[suiteId] : null;
+  const def = PDF_DASHBOARDS[suiteId];
+  const name = def ? def.title : `ShopPulse Dashboard #${suiteId}`;
   return {
-    dashboardId: `shoppulse_dash_${suiteId}`,
-    dashboardName: suiteDef ? suiteDef.title : `ShopPulse Dashboard #${suiteId}`,
-    target: "pdf",
+    key: `shoppulse_dash_${suiteId}`,
+    dashboardName: name,
+    reportName: `${name} Report`,
+    rows: def?.demoData || [],
   };
 }
 
-async function fetchCashfreeConfig() {
-  try {
-    const res = await fetch(`${_cfApiBase()}/api/cashfree/config`, {
-      method: "GET",
-      credentials: "include",
-      cache: "no-store",
-    });
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data && data.amount_inr) {
-      CASHFREE_UI_STATE.amountInr = Number(data.amount_inr);
-      CASHFREE_UI_STATE.currency = data.currency || "INR";
-      CASHFREE_UI_STATE.configured = Boolean(data.configured);
-      _updateCashfreeModalAmountUI();
-    }
-  } catch (e) {
-    // Keep default INR 99 display if offline
+async function paymentApi(path, options = {}) {
+  const response = await fetch(`${_cfApiBase()}/api/dashboard-payments${path}`, {
+    credentials: "include",
+    cache: "no-store",
+    ...options,
+    headers: options.body ? { "Content-Type": "application/json" } : undefined,
+  });
+  if (response.status === 401) {
+    location.href = "/login.html?next=/shoppulse.html";
+    throw new Error("Please log in to continue.");
   }
+  if (!(response.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) {
+    const error = new Error(`Payment API returned a non-JSON response (HTTP ${response.status}). Check that the Flask payment routes are deployed.`);
+    error.status = response.status;
+    throw error;
+  }
+  const data = await response.json();
+  if (!response.ok) {
+    const error = new Error(data.message || `Payment request failed (HTTP ${response.status}).`);
+    error.status = response.status;
+    throw error;
+  }
+  return data;
 }
 
-function _updateCashfreeModalAmountUI() {
-  const amtEl = document.getElementById("cfModalAmount");
-  const btnEl = document.getElementById("cfPayNowBtn");
-  const amtText = Number(CASHFREE_UI_STATE.amountInr || 99).toFixed(2);
-  const shortAmt = Number(CASHFREE_UI_STATE.amountInr || 99);
-  if (amtEl) {
-    amtEl.innerHTML = `₹${amtText} <span style="font-size:13px;font-weight:600;color:var(--text-muted);">${CASHFREE_UI_STATE.currency}</span>`;
-  }
-  if (btnEl && !btnEl.disabled) {
-    btnEl.innerText = `💳 Pay Now · ₹${shortAmt} ${CASHFREE_UI_STATE.currency}`;
-  }
+function billingStatus(message, type = "") {
+  const el = document.getElementById("paymentStatus");
+  if (!el) return;
+  el.textContent = message;
+  el.className = `pay-status ${type}`;
 }
 
-function _setCashfreeStatusBanner(kind, message) {
-  const banner = document.getElementById("cfPaymentStatusBanner");
-  if (!banner) return;
-  if (!message) {
-    banner.style.display = "none";
-    return;
-  }
-  const styles = {
-    success: "background:rgba(22,163,74,0.12);border:1px solid #16a34a;color:#15803d;",
-    pending: "background:rgba(245,158,11,0.12);border:1px solid #d97706;color:#b45309;",
-    error: "background:rgba(220,38,38,0.12);border:1px solid #dc2626;color:#b91c1c;",
-    info: "background:rgba(37,99,235,0.10);border:1px solid #2563eb;color:#1d4ed8;",
-  };
-  banner.setAttribute("style", `display:block;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.45;${styles[kind] || styles.info}`);
-  banner.innerText = message;
+function _billingStorageKey(key) {
+  return `sp_billing_${window.__gwUser?.id || window.__gwUser?.email || "user"}_${key}`;
 }
 
-function _applyCashfreeModalState(statusData = {}) {
-  const payBtn = document.getElementById("cfPayNowBtn");
-  const verifyBtn = document.getElementById("cfVerifyBtn");
-  const dlBtn = document.getElementById("cfDownloadNowBtn");
-  const rcptBtn = document.getElementById("cfViewReceiptBtn");
-  const refWrap = document.getElementById("cfModalPaymentRef");
-  const refVal = document.getElementById("cfModalPaymentRefVal");
-
-  const status = String(statusData.status || "UNPAID").toUpperCase();
-  const unlocked = Boolean(statusData.unlocked);
-  CASHFREE_UI_STATE.unlocked = unlocked;
-  CASHFREE_UI_STATE.receipt = unlocked ? (statusData.receipt || null) : null;
-  if (statusData.payment_ref) {
-    CASHFREE_UI_STATE.activeLinkId = statusData.payment_ref;
-  }
-
-  if (refWrap && refVal) {
-    if (CASHFREE_UI_STATE.activeLinkId) {
-      refVal.innerText = CASHFREE_UI_STATE.activeLinkId;
-      refWrap.style.display = "block";
-    } else {
-      refWrap.style.display = "none";
-    }
-  }
-
-  if (unlocked && status === "PAID") {
-    if (payBtn) payBtn.style.display = "none";
-    if (verifyBtn) verifyBtn.style.display = "none";
-    if (dlBtn) dlBtn.style.display = "inline-flex";
-    if (rcptBtn) rcptBtn.style.display = CASHFREE_UI_STATE.receipt ? "inline-flex" : "none";
-    _setCashfreeStatusBanner("success", "✅ Payment verified! This dashboard is unlocked and ready to download without additional charges.");
-  } else {
-    if (payBtn) {
-      payBtn.style.display = "inline-flex";
-      payBtn.disabled = false;
-      _updateCashfreeModalAmountUI();
-    }
-    if (dlBtn) dlBtn.style.display = "none";
-    if (rcptBtn) rcptBtn.style.display = "none";
-    if (verifyBtn) {
-      verifyBtn.style.display = CASHFREE_UI_STATE.activeLinkId ? "inline-flex" : "none";
-    }
-
-    if (status === "PENDING") {
-      _setCashfreeStatusBanner("pending", "⏳ Payment is pending confirmation from Cashfree. Downloads remain locked until verified.");
-    } else if (status === "PARTIALLY_PAID") {
-      _setCashfreeStatusBanner("error", "⚠️ Partial payment received. Full payment is required; dashboard downloads remain locked.");
-    } else if (status === "FAILED") {
-      _setCashfreeStatusBanner("error", "❌ Payment failed. Please click Pay Now to retry.");
-    } else if (status === "EXPIRED") {
-      _setCashfreeStatusBanner("error", "⌛ Payment link expired. Click Pay Now to generate a new Cashfree payment link.");
-    } else {
-      _setCashfreeStatusBanner("", "");
-    }
-  }
+async function fetchAccess(record) {
+  const data = await paymentApi(`/dashboards/${encodeURIComponent(record.dashboard_id)}/access`);
+  if (!data.success) throw new Error(data.message || "Could not check dashboard payment status.");
+  record.report_id = data.report?.id || record.report_id;
+  record.receipt_number = data.receipt_number || record.receipt_number;
+  return data;
 }
 
-async function openPaymentModal(target = "pdf", customDashboardId = "", customDashboardName = "") {
+// Reuses the saved server record for this dashboard, so a paid user is not charged again.
+function ensureBillingRecord(target) {
   const meta = _getDashboardMeta(target);
-  const dashboardId = customDashboardId || meta.dashboardId;
-  const dashboardName = customDashboardName || meta.dashboardName;
+  if (!BILLING.pending[meta.key]) {
+    BILLING.pending[meta.key] = _loadOrCreateRecord(meta).finally(() => delete BILLING.pending[meta.key]);
+  }
+  return BILLING.pending[meta.key];
+}
 
-  CASHFREE_UI_STATE.activeDashboardId = dashboardId;
-  CASHFREE_UI_STATE.activeDashboardName = dashboardName;
-  CASHFREE_UI_STATE.activeTarget = meta.target;
-  CASHFREE_UI_STATE.activeLinkId = "";
-  CASHFREE_UI_STATE.unlocked = false;
-  CASHFREE_UI_STATE.receipt = null;
+async function _loadOrCreateRecord(meta) {
+  if (window.__gwUser === undefined) await checkShopPulseAuth();
+  const storageKey = _billingStorageKey(meta.key);
+  let record = null;
+  try { record = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch (e) {}
 
-  const nameEl = document.getElementById("cfModalDashboardName");
-  const idEl = document.getElementById("cfModalDashboardId");
-  if (nameEl) nameEl.innerText = dashboardName;
-  if (idEl) idEl.innerText = `ID: ${dashboardId}`;
+  if (record?.dashboard_id) {
+    try {
+      return { record, access: await fetchAccess(record) };
+    } catch (error) {
+      // Only a record the server no longer knows is replaced; other errors are reported.
+      if (error.status !== 403 && error.status !== 404) throw error;
+    }
+  }
 
-  _updateCashfreeModalAmountUI();
-  _applyCashfreeModalState({ status: "UNPAID", unlocked: false });
+  const data = await paymentApi("/dashboards", {
+    method: "POST",
+    body: JSON.stringify({
+      dashboard_name: meta.dashboardName,
+      report_name: meta.reportName,
+      dataset_name: "ShopPulse Data",
+      dashboard_type: "Data Analytics Dashboard",
+      rows: (meta.rows.length ? meta.rows : [{ source: "ShopPulse" }]).slice(0, 1000),
+    }),
+  });
+  if (!data.success) throw new Error(data.message || "Could not save the dashboard.");
+  record = {
+    dashboard_id: data.dashboard_id,
+    report_id: data.report_id,
+    dashboard_name: meta.dashboardName,
+    report_name: meta.reportName,
+  };
+  try { localStorage.setItem(storageKey, JSON.stringify(record)); } catch (e) {}
+  return { record, access: await fetchAccess(record) };
+}
+
+function renderAccess(record, access) {
+  const put = (id, value) => { document.getElementById(id).textContent = value || "—"; };
+  put("paymentDashboardName", record.dashboard_name);
+  put("paymentDashboardId", record.dashboard_id);
+  put("paymentReportName", record.report_name);
+  put("paymentReportId", record.report_id);
+  put("paymentTransactionId", access?.transaction_id);
+
+  const allowed = access?.allowed === true;
+  const pay = document.getElementById("payNowButton");
+  pay.disabled = allowed || !record.dashboard_id;
+  pay.textContent = allowed ? "Payment Complete" : "Pay Now · ₹99";
+  document.getElementById("downloadDashboardButton").disabled = !allowed;
+  document.getElementById("downloadReportButton").disabled = !allowed;
+  document.getElementById("applySpecialCodeButton").disabled = allowed || !record.dashboard_id;
+  document.getElementById("specialAccessCode").disabled = allowed;
+
+  if (allowed) {
+    const label = access.access_type === "SPECIAL_CODE" ? "Free special access is active." : "Payment verified by the server.";
+    billingStatus(`${label} Dashboard and report downloads are enabled.`, "success");
+  } else if (access?.payment_status === "PENDING") {
+    billingStatus("Payment is pending Cashfree confirmation. Downloads stay locked until the server verifies it.");
+  } else if (["FAILED", "CANCELLED", "EXPIRED"].includes(access?.payment_status)) {
+    billingStatus(`Payment ${access.payment_status.toLowerCase()}. No download access was granted. You may retry.`, "error");
+  } else if (access) {
+    billingStatus("Payment required: ₹99.00 for this dashboard and its report.");
+  }
+}
+
+async function openPaymentModal(target = "pdf") {
+  BILLING.target = target;
+  BILLING.record = null;
+  const meta = _getDashboardMeta(target);
+  renderAccess({ dashboard_name: meta.dashboardName, report_name: meta.reportName }, null);
+  billingStatus("Preparing dashboard and report…");
   openModal("paymentModal");
-
-  await fetchCashfreeConfig();
-  await refreshCurrentDashboardStatus();
-  await loadCashfreePaymentHistory();
-}
-
-async function refreshCurrentDashboardStatus() {
-  if (!CASHFREE_UI_STATE.activeDashboardId) return null;
   try {
-    const res = await fetch(
-      `${_cfApiBase()}/api/cashfree/dashboard-status/${encodeURIComponent(CASHFREE_UI_STATE.activeDashboardId)}`,
-      { method: "GET", credentials: "include", cache: "no-store" }
-    );
-    if (res.status === 401) {
-      _setCashfreeStatusBanner("info", "🔒 Please log in to your GW Smart Analytics account to purchase or download this dashboard.");
-      return null;
-    }
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && data.success) {
-      if (data.amount_inr) {
-        CASHFREE_UI_STATE.amountInr = Number(data.amount_inr);
-        _updateCashfreeModalAmountUI();
-      }
-      _applyCashfreeModalState(data);
-      return data;
-    }
-  } catch (err) {
-    _setCashfreeStatusBanner("error", "Could not check dashboard payment status. Please retry.");
-  }
-  return null;
-}
-
-async function startCashfreeDashboardPayment() {
-  const payBtn = document.getElementById("cfPayNowBtn");
-  if (payBtn) {
-    payBtn.disabled = true;
-    payBtn.innerText = "Creating Cashfree Link...";
-  }
-  try {
-    const res = await fetch(`${_cfApiBase()}/api/cashfree/payment-link`, {
-      method: "POST",
-      credentials: "include",
-      cache: "no-store",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        dashboard_id: CASHFREE_UI_STATE.activeDashboardId,
-        dashboard_name: CASHFREE_UI_STATE.activeDashboardName,
-        return_path: "/shoppulse.html",
-      }),
-    });
-    if (res.status === 401) {
-      showToast("Please log in to continue with payment.", "error");
-      location.href = "/login.html?next=/shoppulse.html";
-      return;
-    }
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.success) {
-      _setCashfreeStatusBanner("error", data.message || "Could not create Cashfree payment link.");
-      showToast(data.message || "Could not prepare Cashfree payment.", "error");
-      return;
-    }
-    if (data.already_paid && data.unlocked) {
-      _applyCashfreeModalState({ ...data, status: "PAID" });
-      showToast("This dashboard is already paid and unlocked!", "success");
-      await loadCashfreePaymentHistory();
-      return;
-    }
-    if (!data.payment_url) {
-      throw new Error("Cashfree did not return a hosted payment URL.");
-    }
-    CASHFREE_UI_STATE.activeLinkId = data.payment_ref || "";
-    _applyCashfreeModalState({ status: "PENDING", unlocked: false, payment_ref: data.payment_ref });
-    showToast("Redirecting to Cashfree hosted payment page...");
-    window.location.href = data.payment_url;
-  } catch (err) {
-    _setCashfreeStatusBanner("error", err.message || "Payment service unavailable. Downloads remain locked.");
-    showToast(err.message || "Payment service unavailable.", "error");
-  } finally {
-    if (payBtn) {
-      payBtn.disabled = false;
-      _updateCashfreeModalAmountUI();
-    }
-  }
-}
-
-async function verifyCurrentCashfreePayment(explicitLinkId = "", explicitDashId = "") {
-  const linkId = explicitLinkId || CASHFREE_UI_STATE.activeLinkId;
-  const dashId = explicitDashId || CASHFREE_UI_STATE.activeDashboardId;
-  if (!linkId && !dashId) return null;
-
-  _setCashfreeStatusBanner("info", "🔄 Verifying payment with Cashfree server-side...");
-  try {
-    const res = await fetch(`${_cfApiBase()}/api/cashfree/verify`, {
-      method: "POST",
-      credentials: "include",
-      cache: "no-store",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ link_id: linkId, dashboard_id: dashId }),
-    });
-    if (res.status === 401) {
-      _setCashfreeStatusBanner("info", "🔒 Please log in to verify your payment.");
-      return null;
-    }
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      _setCashfreeStatusBanner("error", data.message || "Could not verify payment.");
-      return null;
-    }
-    _applyCashfreeModalState(data);
-    await loadCashfreePaymentHistory();
-
-    if (data.unlocked && data.status === "PAID") {
-      showToast("Payment verified! Dashboard unlocked.", "success");
-    } else if (data.status === "PENDING") {
-      showToast(data.message || "Payment is still pending.", "error");
-    } else {
-      showToast(data.message || "Payment not completed. Downloads remain locked.", "error");
-    }
-    return data;
-  } catch (err) {
-    _setCashfreeStatusBanner("error", "Verification failed. Please retry.");
-    return null;
-  }
-}
-
-async function loadCashfreePaymentHistory() {
-  const box = document.getElementById("cfPaymentHistoryList");
-  if (!box) return;
-  try {
-    const res = await fetch(`${_cfApiBase()}/api/cashfree/history`, {
-      method: "GET",
-      credentials: "include",
-      cache: "no-store",
-    });
-    if (res.status === 401) {
-      box.innerHTML = `<div style="padding:8px;">Log in to view your payment history and references.</div>`;
-      return;
-    }
-    const data = await res.json().catch(() => ({}));
-    const list = Array.isArray(data.payments) ? data.payments : [];
-    if (list.length === 0) {
-      box.innerHTML = `<div style="padding:8px;">No dashboard payments recorded yet.</div>`;
-      return;
-    }
-    box.innerHTML = list.map(p => {
-      const badgeColor = p.unlocked ? "#16a34a" : (p.status === "PENDING" ? "#d97706" : "#dc2626");
-      const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
-      return `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--border-color);flex-wrap:wrap;">
-          <div>
-            <div style="font-weight:700;color:var(--text-main);">${esc(p.dashboard_name)}</div>
-            <div style="font-size:11px;font-family:monospace;">Ref: ${esc(p.payment_ref)} &bull; ₹${Number(p.amount_inr).toFixed(2)} ${esc(p.currency)}</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:${badgeColor};color:#fff;">${esc(p.status)}</span>
-          </div>
-        </div>
-      `;
-    }).join("");
-  } catch (e) {
-    box.innerHTML = `<div style="padding:8px;color:#dc2626;">Could not load payment history.</div>`;
-  }
-}
-
-function openCurrentVerifiedReceipt() {
-  if (!CASHFREE_UI_STATE.unlocked || !CASHFREE_UI_STATE.receipt) {
-    showToast("Receipt is only available after verified payment.", "error");
-    return;
-  }
-  showVerifiedReceipt(CASHFREE_UI_STATE.receipt);
-}
-
-async function triggerUnlockedDashboardDownload() {
-  if (!CASHFREE_UI_STATE.unlocked) {
-    showToast("Dashboard is locked. Complete Cashfree payment first.", "error");
-    return;
-  }
-  if (CASHFREE_UI_STATE.activeTarget === "manager") {
-    closeModal("paymentModal");
-    await generateAndDownloadPDF();
-    return;
-  }
-  const area = document.getElementById("pdfDashboardActiveArea");
-  if (!area || typeof html2canvas === "undefined" || !window.jspdf?.jsPDF) {
-    showToast("PDF generator is not ready. Please refresh and try again.", "error");
-    return;
-  }
-  try {
-    showToast("Preparing unlocked dashboard PDF...");
-    const canvas = await html2canvas(area, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
-    const imgData = canvas.toDataURL("image/png");
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF("p", "mm", "a4");
-    const imgWidth = 190;
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
-    pdf.addImage(imgData, "PNG", 10, 10, imgWidth, Math.min(imgHeight, 275));
-    const safeName = (CASHFREE_UI_STATE.activeDashboardName || "ShopPulse_Dashboard").replace(/[^a-zA-Z0-9_-]+/g, "_");
-    pdf.save(`${safeName}.pdf`);
-    closeModal("paymentModal");
-    showToast("✅ Unlocked dashboard PDF downloaded!");
-  } catch (err) {
-    showToast("Could not export dashboard PDF: " + err.message, "error");
-  }
-}
-
-// ShopPulse exports are tied to stable, account-owned dashboard IDs on the backend.
-// Entitlement is always checked server-side; localStorage and checkout redirects are not proof.
-async function checkPaidSubscription() {
-  const meta = _getDashboardMeta("manager");
-  try {
-    const response = await fetch(
-      `${_cfApiBase()}/api/cashfree/dashboard-status/${encodeURIComponent(meta.dashboardId)}`,
-      { method: "GET", credentials: "include", cache: "no-store" }
-    );
-    if (!response.ok) return false;
-    const data = await response.json();
-    return data.unlocked === true;
+    const { record, access } = await ensureBillingRecord(target);
+    BILLING.record = record;
+    renderAccess(record, access);
   } catch (error) {
-    return false;
+    billingStatus(error.message || "Payment service unavailable. Downloads remain locked.", "error");
   }
 }
 
 async function requirePaidSubscription(target = "manager") {
-  const meta = _getDashboardMeta(target);
   try {
-    const res = await fetch(
-      `${_cfApiBase()}/api/cashfree/dashboard-status/${encodeURIComponent(meta.dashboardId)}`,
-      { method: "GET", credentials: "include", cache: "no-store" }
-    );
-    if (res.status === 401) {
-      location.href = "/login.html?next=/shoppulse.html";
-      return false;
-    }
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && data.unlocked === true) {
-      return true;
-    }
-    await openPaymentModal(target, meta.dashboardId, meta.dashboardName);
+    const { record, access } = await ensureBillingRecord(target);
+    if (access.allowed === true) return true;
+    BILLING.target = target;
+    BILLING.record = record;
+    renderAccess(record, access);
+    openModal("paymentModal");
     return false;
   } catch (error) {
     showToast(error.message || "Payment service unavailable. Downloads remain locked.", "error");
@@ -5321,201 +5075,247 @@ async function requirePaidSubscription(target = "manager") {
   }
 }
 
-async function downloadPaymentReceipt() {
-  const button = document.getElementById("downloadReceiptBtn");
-  const area = document.getElementById("receiptPrintArea");
-  if (!area) {
-    showToast("Receipt is not available to download.", "error");
-    return;
-  }
-  if (typeof html2canvas === "undefined" || !window.jspdf?.jsPDF) {
-    showToast("Receipt PDF library is unavailable. Please refresh and try again.", "error");
-    return;
-  }
-  const oldText = button ? button.innerText : "";
-  if (button) { button.disabled = true; button.innerText = "Preparing PDF..."; }
+async function payForCurrentDashboard() {
+  const record = BILLING.record;
+  if (!record) return;
+  const button = document.getElementById("payNowButton");
+  button.disabled = true;
+  billingStatus("Creating a secure Cashfree order…");
   try {
-    const canvas = await html2canvas(area, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: "#ffffff",
-      windowWidth: Math.max(area.scrollWidth, area.clientWidth)
+    const order = await paymentApi(`/dashboards/${encodeURIComponent(record.dashboard_id)}/orders`, {
+      method: "POST",
+      body: JSON.stringify({ currency: "INR", country: "IN" }),
     });
-    const image = canvas.toDataURL("image/png");
+    if (!order.success) throw new Error(order.message || "Could not create the payment order.");
+    if (order.already_authorized) {
+      renderAccess(record, await fetchAccess(record));
+      return;
+    }
+    if (!window.Cashfree) throw new Error("Cashfree Checkout did not load. Check the internet connection and retry.");
+    try {
+      sessionStorage.setItem("sp_pending_payment", JSON.stringify({ record, target: BILLING.target, suiteId: STATE.activePdfDashboardId }));
+    } catch (e) {}
+    const cashfree = await window.Cashfree({ mode: order.mode });
+    billingStatus("Complete payment in Cashfree checkout. Access is enabled only after server verification.");
+    // The app modal is hidden so it does not sit on top of the Cashfree checkout.
+    closeModal("paymentModal");
+    try {
+      await cashfree.checkout({ paymentSessionId: order.payment_session_id, redirectTarget: "_modal" });
+    } finally {
+      openModal("paymentModal");
+    }
+    await verifyDashboardPaymentOrder(record, order.order_id, 8);
+  } catch (error) {
+    billingStatus(error.message || "Cashfree checkout could not be started.", "error");
+    button.disabled = false;
+  }
+}
+
+async function verifyDashboardPaymentOrder(record, orderId, attempts = 1) {
+  billingStatus("Verifying payment with the server…");
+  let lastError = "";
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const data = await paymentApi("/verify", { method: "POST", body: JSON.stringify({ order_id: orderId }) });
+      if (data.verified && data.allowed) {
+        renderAccess(record, await fetchAccess(record));
+        if (data.access_type === "PAID" || data.payment_status === "SUCCESS") {
+          await autoDownloadPaymentReceipt(data.receipt_number || record.receipt_number);
+        }
+        return true;
+      }
+      if (data.payment_status && !["PENDING", "ACTIVE"].includes(data.payment_status)) break;
+    } catch (error) {
+      lastError = error.message;
+    }
+    if (attempt + 1 < attempts) await new Promise(resolve => setTimeout(resolve, 2000));
+  }
+  try { renderAccess(record, await fetchAccess(record)); } catch (error) { lastError = error.message; }
+  if (lastError) billingStatus(lastError, "error");
+  return false;
+}
+
+async function applySpecialAccess(event) {
+  event.preventDefault();
+  const record = BILLING.record;
+  if (!record) return;
+  const button = document.getElementById("applySpecialCodeButton");
+  const input = document.getElementById("specialAccessCode");
+  button.disabled = true;
+  try {
+    const data = await paymentApi(`/dashboards/${encodeURIComponent(record.dashboard_id)}/special-access`, {
+      method: "POST",
+      body: JSON.stringify({ code: input.value }),
+    });
+    if (!data.success) throw new Error(data.message || "Special access code was rejected.");
+    input.value = "";
+    renderAccess(record, await fetchAccess(record));
+  } catch (error) {
+    billingStatus(error.message || "Invalid special access code.", "error");
+    button.disabled = false;
+  }
+}
+
+async function autoDownloadPaymentReceipt(receiptNumber) {
+  if (!receiptNumber) return;
+  try {
+    const data = await paymentApi(`/receipts/${encodeURIComponent(receiptNumber)}`);
+    const r = data.receipt;
+    if (!data.success || !r) throw new Error(data.message || "The payment receipt could not be loaded.");
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF("p", "mm", "a4");
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    const margin = 12;
-    const maxWidth = pageWidth - margin * 2;
-    const maxHeight = pageHeight - margin * 2;
-    const ratio = Math.min(maxWidth / canvas.width, maxHeight / canvas.height);
-    const imageWidth = canvas.width * ratio;
-    const imageHeight = canvas.height * ratio;
-    const x = (pageWidth - imageWidth) / 2;
-    pdf.setProperties({
-      title: `Payment Receipt ${document.getElementById("recNo")?.innerText || "GW Smart Analytics"}`,
-      subject: "Verified subscription payment receipt",
-      creator: "GW Smart Analytics"
+    pdf.setFillColor(18, 59, 112);
+    pdf.rect(0, 0, 210, 40, "F");
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFontSize(18);
+    pdf.text("GW SMART ANALYTICS", 18, 18);
+    pdf.setFontSize(11);
+    pdf.text("PAYMENT RECEIPT", 18, 29);
+    pdf.setTextColor(23, 32, 51);
+    let y = 55;
+    [
+      ["Receipt Number", r.receipt_number], ["Customer", r.customer_name], ["Email", r.customer_email],
+      ["Dashboard", r.dashboard_name], ["Dashboard ID", r.dashboard_id], ["Order ID", r.order_id],
+      ["Transaction ID", r.transaction_id], ["Amount Paid", `${r.currency || "INR"} ${r.amount ?? ""}`],
+      ["Payment Method", r.payment_method], ["Status", r.status], ["Issued At", r.issued_at],
+      ["Access Valid Until", r.access_expires_at],
+    ].filter(([, v]) => v).forEach(([label, value]) => {
+      // The built-in PDF font cannot draw the long dash used in dashboard names.
+      const lines = pdf.splitTextToSize(String(value).replace(/—/g, "-"), 115);
+      pdf.text(label, 18, y);
+      pdf.text(lines, 75, y);
+      y += Math.max(9, lines.length * 5 + 4);
     });
-    pdf.addImage(image, "PNG", x, margin, imageWidth, imageHeight, undefined, "FAST");
-    const receiptNo = (document.getElementById("recNo")?.innerText || "GW-Receipt").replace(/[^a-zA-Z0-9_-]/g, "_");
-    pdf.save(`${receiptNo}.pdf`);
-    showToast("Payment receipt PDF downloaded successfully.");
+    pdf.save(`${r.receipt_number || "payment"}_receipt.pdf`);
   } catch (error) {
-    console.error("Receipt PDF download failed:", error);
-    showToast("Could not create receipt PDF. Please try Print Receipt.", "error");
-  } finally {
-    if (button) { button.disabled = false; button.innerText = oldText || "⬇️ Download Receipt PDF"; }
+    showToast("Payment verified, but receipt download failed: " + error.message, "error");
   }
+}
+
+// Saves an element as a (multi-page) A4 PDF. "reveal" shows its tab first if it is hidden.
+async function saveElementAsPdf(element, name, reveal) {
+  if (!element || typeof html2canvas === "undefined" || !window.jspdf?.jsPDF) {
+    throw new Error("PDF generator is not ready. Please refresh and try again.");
+  }
+  if (element.offsetParent === null && reveal) {
+    reveal();
+    await new Promise(resolve => setTimeout(resolve, 700));
+  }
+  const canvas = await html2canvas(element, {
+    scale: 2,
+    useCORS: true,
+    backgroundColor: getComputedStyle(document.body).backgroundColor,
+  });
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF("p", "mm", "a4");
+  const width = 190;
+  const height = (canvas.height * width) / canvas.width;
+  const pageHeight = 277;
+  const slice = Math.floor((canvas.width * pageHeight) / width);
+  for (let top = 0, page = 0; top < canvas.height; top += slice, page++) {
+    const part = document.createElement("canvas");
+    part.width = canvas.width;
+    part.height = Math.min(slice, canvas.height - top);
+    part.getContext("2d").drawImage(canvas, 0, top, part.width, part.height, 0, 0, part.width, part.height);
+    if (page) pdf.addPage();
+    pdf.addImage(part.toDataURL("image/png"), "PNG", 10, 10, width, (part.height * height) / canvas.height);
+  }
+  pdf.save(`${name.replace(/[^\p{L}\p{M}\p{N}_-]+/gu, "_")}.pdf`);
+}
+
+// Suite report: title, key insight, KPI cards and the data table (no charts).
+async function saveSuiteReport() {
+  const showSuite = () => switchMainTab("suite");
+  if (document.getElementById("pdfDashboardActiveArea").offsetParent === null) {
+    showSuite();
+    await new Promise(resolve => setTimeout(resolve, 700));
+  }
+  const box = document.createElement("div");
+  box.style.cssText = "position:absolute;left:-10000px;top:0;width:900px;padding:20px;background:var(--bg-secondary);color:var(--text-main);";
+  ["pdfActiveTitle", "pdfActiveSubtitle", "pdfActiveInsight", "pdfKpiGrid"].forEach(id => {
+    box.appendChild(document.getElementById(id).cloneNode(true));
+  });
+  const table = document.getElementById("pdfDataTableHead").closest("table").cloneNode(true);
+  table.style.width = "100%";
+  box.appendChild(table);
+  document.body.appendChild(box);
+  try {
+    await saveElementAsPdf(box, _getDashboardMeta("pdf").reportName);
+  } finally {
+    box.remove();
+  }
+}
+
+async function downloadPaidArtifact(kind) {
+  const target = BILLING.target;
+  if (!(await requirePaidSubscription(target))) return;
+  closeModal("paymentModal");
+  try {
+    if (target === "manager" && kind === "report") {
+      await generateAndDownloadPDF();
+      return;
+    }
+    showToast("Preparing PDF...");
+    if (target === "manager") {
+      await saveElementAsPdf(
+        document.getElementById("subview-dash"),
+        _getDashboardMeta("manager").dashboardName,
+        () => { switchMainTab("manager"); switchManagerSubTab("dash"); }
+      );
+    } else if (kind === "report") {
+      await saveSuiteReport();
+    } else {
+      await saveElementAsPdf(
+        document.getElementById("pdfDashboardActiveArea"),
+        _getDashboardMeta("pdf").dashboardName,
+        () => switchMainTab("suite")
+      );
+    }
+    showToast("✅ PDF downloaded!");
+  } catch (error) {
+    showToast("Could not create the PDF: " + error.message, "error");
+  }
+}
+
+async function printShopReport() {
+  if (await requirePaidSubscription("manager")) window.print();
+}
+
+// Handles Cashfree methods that leave the page and come back with ?payment_order_id=
+async function handlePaymentReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const orderId = params.get("payment_order_id");
+  if (!orderId) return;
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem("sp_pending_payment") || "null"); } catch (e) {}
+  if (!saved?.record) return;
+  params.delete("payment_order_id");
+  const query = params.toString();
+  history.replaceState(null, "", location.pathname + (query ? `?${query}` : "") + location.hash);
+  if (saved.target === "pdf") STATE.activePdfDashboardId = saved.suiteId;
+  BILLING.target = saved.target;
+  BILLING.record = saved.record;
+  renderAccess(saved.record, null);
+  openModal("paymentModal");
+  await verifyDashboardPaymentOrder(saved.record, orderId, 8);
+}
+
+function downloadPaymentReceipt() {
+  return saveElementAsPdf(
+    document.getElementById("receiptPrintArea"),
+    document.getElementById("recNo")?.innerText || "Receipt"
+  ).catch(error => showToast("Could not create receipt PDF: " + error.message, "error"));
 }
 
 function printPaymentReceipt() {
   const area = document.getElementById("receiptPrintArea");
-  if (!area) {
-    showToast("Receipt is not available to print.", "error");
-    return;
-  }
   const win = window.open("", "_blank", "width=850,height=700");
   if (!win) {
     showToast("Allow pop-ups to print the receipt.", "error");
     return;
   }
-  win.document.write(`<!doctype html><html><head><title>Payment Receipt</title><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:24px;color:#111;background:#fff}*{box-sizing:border-box}@media print{body{padding:0}}</style></head><body>${area.outerHTML}<script>window.onload=function(){window.print();};<\/script></body></html>`);
+  win.document.write(`<!doctype html><html><head><title>Receipt</title><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:24px;color:#111}</style></head><body>${area.outerHTML}<script>window.onload=function(){window.print();};<\/script></body></html>`);
   win.document.close();
-}
-
-function showVerifiedReceipt(receipt = {}) {
-  closeModal("paymentModal");
-  const badge = document.getElementById("userBadge");
-  if (badge) {
-    badge.innerText = "⭐ Monthly Pro Active";
-    badge.style.background = "#16a34a";
-    badge.style.color = "#ffffff";
-  }
-  const put = (id, value) => {
-    const el = document.getElementById(id);
-    if (el) el.innerText = value || "—";
-  };
-  put("recNo", receipt.receipt_no);
-  put("recCust", receipt.customer_name || STATE.shop.owner_name);
-  put("recEmail", receipt.customer_email || STATE.shop.email);
-  put("recDate", receipt.date || new Date().toLocaleString());
-  put("recValid", receipt.valid_until || "30 days from verified payment");
-  put("recAmount", receipt.amount || "Paid");
-  openModal("receiptModal");
-  showToast("Payment verified by server. Subscription activated.");
-}
-
-async function submitUtrPayment() {
-  const input = document.getElementById("payUtrInput");
-  const utr = (input?.value || "").trim();
-  if (!/^\d{12}$/.test(utr)) {
-    showToast("Please enter a valid 12-digit UTR / transaction reference.", "error");
-    return;
-  }
-  try {
-    showToast("Submitting UTR for payment verification...");
-    const res = await fetch("/api/payment/submit", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ utr_number: utr, method: "UPI QR" })
-    });
-    const data = await res.json().catch(() => ({}));
-    // The server must independently verify the transaction; merely submitting a UTR
-    // must never activate the plan.
-    if (res.status === 202 && data.pending === true) {
-      closeModal("paymentModal");
-      showToast(data.message || "UTR submitted. Subscription access starts after admin approval.", "success");
-    } else if (res.ok && data.verified === true && data.subscription_active === true) {
-      showVerifiedReceipt(data.receipt || {});
-    } else {
-      showToast(data.message || "UTR submitted but not verified. Downloads remain locked until payment is confirmed.", "error");
-    }
-  } catch (err) {
-    showToast("Payment verification service unavailable. No subscription was activated.", "error");
-  }
-}
-
-async function verifyCashfreeSubscriptionOrder(orderId) {
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const verifyRes = await fetch("/api/payment/verify", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ order_id: orderId })
-    });
-    const result = await verifyRes.json().catch(() => ({}));
-    if (verifyRes.ok && result.verified === true && result.subscription_active === true) {
-      showVerifiedReceipt(result.receipt || {});
-      return;
-    }
-    if (verifyRes.status !== 202 || attempt === 7) {
-      showToast(result.message || "Payment could not be verified. Downloads remain locked.", "error");
-      return;
-    }
-    await new Promise(resolve => setTimeout(resolve, 1000));
-  }
-}
-
-async function launchCashfreeCheckout() {
-  if (typeof window.Cashfree !== "function") {
-    showToast("Cashfree checkout is not loaded. Please refresh and try again.", "error");
-    return;
-  }
-  try {
-    const orderRes = await fetch("/api/payment/create-order", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plan: "monthly_pro" })
-    });
-    const order = await orderRes.json().catch(() => ({}));
-    if (!orderRes.ok || !order.order_id || !order.payment_session_id) {
-      showToast(order.message || "Could not create a secure payment order. Check backend payment setup.", "error");
-      return;
-    }
-
-    const cashfree = await window.Cashfree({ mode: order.mode });
-    await cashfree.checkout({
-      paymentSessionId: order.payment_session_id,
-      redirectTarget: "_modal"
-    });
-    await verifyCashfreeSubscriptionOrder(order.order_id);
-  } catch (err) {
-    showToast("Secure payment service unavailable. No subscription was activated.", "error");
-  }
-}
-
-// Kept as a compatibility alias for any existing markup or scripts that call it.
-function activateProMembership(receipt) {
-  // Do not allow direct/local calls to activate membership. Only a server-verified
-  // payment response may call showVerifiedReceipt().
-  console.warn("Local membership activation is disabled. Server verification is required.");
-}
-
-async function handleCashfreeReturnFromUrl() {
-  const params = new URLSearchParams(window.location.search);
-  const cfLinkId = params.get("cf_link_id");
-  const dashId = params.get("dashboard_id") || "";
-  if (!cfLinkId) return;
-
-  // Clean URL parameters without unlocking anything client-side
-  params.delete("cf_link_id");
-  params.delete("dashboard_id");
-  const cleanSearch = params.toString();
-  const cleanUrl = window.location.pathname + (cleanSearch ? `?${cleanSearch}` : "") + window.location.hash;
-  window.history.replaceState({}, document.title, cleanUrl);
-
-  const dashMatch = /^shoppulse_dash_(\d+)$/.exec(dashId);
-  if (dashMatch) {
-    STATE.activePdfDashboardId = Number(dashMatch[1]);
-    await openPaymentModal("pdf", dashId, (typeof PDF_DASHBOARDS !== "undefined" && PDF_DASHBOARDS[Number(dashMatch[1])]?.title) || dashId);
-  } else {
-    await openPaymentModal("manager", dashId, (STATE.shop?.name || "ShopPulse") + " — Manager Report");
-  }
-  await verifyCurrentCashfreePayment(cfLinkId, dashId);
 }
 
 /* ==========================================================================
@@ -5537,8 +5337,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (overviewTab) overviewTab.click();
 
   checkShopPulseAuth();
-  fetchCashfreeConfig();
-  handleCashfreeReturnFromUrl();
+  handlePaymentReturn();
 });
 
 async function checkShopPulseAuth() {
